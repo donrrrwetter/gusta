@@ -111,6 +111,8 @@ dialog::backdrop{background:#0008}
 .rev .who{font-weight:600;font-size:15px}
 .rev .when{color:var(--mute);font-size:13px}
 .rev p{margin:6px 0 0;font-size:15px}
+.rev p.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative;cursor:pointer}
+.rev p.clamp::after{content:'mehr lesen';position:absolute;right:0;bottom:0;padding-left:28px;background:linear-gradient(90deg,transparent,var(--bg) 24px);color:var(--acc);font-weight:600}
 .set{padding:calc(60px + env(safe-area-inset-top)) 18px 30px;max-width:560px;margin:auto}
 .set label{display:block;font-weight:600;margin:16px 0 6px}
 .set input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 12px;font-size:16px}
@@ -234,11 +236,13 @@ function km(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const fmtDist = d => d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', ',') + ' km';
-const walk = d => Math.max(1, Math.round(d * 1000 / 80)) + ' Min. zu Fuß';
+// Ab 1,5 km zeigen wir eine geschätzte Autofahrzeit (Luftlinie × 1,3, ca. 45 km/h, +2 Min. Parken).
+const FAR = 1.5;
+const walk = d => d > FAR ? '🚗 ca. ' + Math.max(2, Math.round(d * 1.3 / 45 * 60 + 2)) + ' Min.' : Math.max(1, Math.round(d * 1000 / 80)) + ' Min. zu Fuß';
 const fmtR = r => r ? r.toFixed(1).replace('.', ',') : '–';
 const typeLabel = p => TYPE_DE[p.primaryType] || (p.types || []).map(t => TYPE_DE[t]).find(Boolean) || 'Lokal';
 const mapsUrl = p => p.googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`;
-const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&destination_place_id=${encodeURIComponent(p.id)}&travelmode=walking`;
+const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&destination_place_id=${encodeURIComponent(p.id)}&travelmode=${km(st.center, p) > FAR ? 'driving' : 'walking'}`;
 function isQuiet(p) {
   const t = st.tags[p.id];
   if (t && typeof t.q === 'boolean') return t.q;
@@ -301,6 +305,7 @@ function pool() {
   const now = Object.fromEntries(st.results.map(p => [p.id, p]));
   return Object.values(st.favs).map(f => now[f.id] || f);
 }
+function withFeats(fs) { const keep = st.feats; st.feats = fs; const n = filtered().length; st.feats = keep; return n; }
 function filtered() {
   const occ = OCC.find(o => o.id === st.occ);
   let r = pool().map(p => ({...p, d: km(st.center, p)}));
@@ -337,6 +342,17 @@ function render() {
   $('aiBar').innerHTML = st.ai ? `<div class="aibar"><p>${esc(st.ai.summary || 'KI-Auswahl')}${st.ai.note ? ' ' + esc(st.ai.note) : ''}</p><button id="aiReset">Zurücksetzen</button></div>` : '';
   if (st.loading) { $('top').innerHTML = '<div class="spin"></div>'; $('list').innerHTML = ''; $('altH').hidden = true; return; }
   const r = filtered();
+  if (!r.length && st.occ !== 'fav' && st.raw) {
+    const has = f => st.feats.includes(f);
+    const relax = has('open') ? withFeats(st.feats.filter(f => f !== 'open')) : 0;
+    const loose = st.feats.length || +st.minR || st.prices.length;
+    if (relax || loose) {
+      $('top').innerHTML = `<div class="empty">Mit diesen Filtern passt gerade nichts.<br><br>${relax
+        ? `<button class="btn" style="display:inline-flex;width:auto;margin:0 auto;padding:0 22px" data-relax="open">Auch geschlossene zeigen (${relax})</button>`
+        : `<button class="btn" style="display:inline-flex;width:auto;margin:0 auto;padding:0 22px" data-relax="all">Filter zurücksetzen</button>`}</div>`;
+      $('list').innerHTML = ''; $('altH').hidden = true; return;
+    }
+  }
   if (!r.length) {
     $('top').innerHTML = `<div class="empty">${st.occ === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Lokal auf das Herz.' : (st.raw === 0 ? 'Google hat in dieser Entfernung nichts gefunden. Unter „Filter“ die Entfernung erhöhen.' : `Google hat ${st.raw ?? 0} Lokale geliefert, aber keines passt zu den Filtern. Nimm einen Filter weg oder wähle „Alles“.`)}</div>`;
     $('list').innerHTML = ''; $('altH').hidden = true; return;
@@ -365,6 +381,8 @@ function render() {
 document.addEventListener('click', e => {
   if (e.target.closest('#toSet')) { openSettings(); return; }
   if (e.target.closest('#aiReset')) { st.ai = null; render(); return; }
+  const rx = e.target.closest('[data-relax]');
+  if (rx) { if (rx.dataset.relax === 'open') st.feats = st.feats.filter(f => f !== 'open'); else { st.feats = []; st.minR = '0'; st.prices = []; } save(); drawChips(); render(); return; }
   const fb = e.target.closest('[data-fav]');
   if (fb) { toggleFav(fb.dataset.fav); return; }
   if (e.target.closest('a')) return;
@@ -414,7 +432,7 @@ function openDetail(p) {
       ${p.hours?.length ? `<h3>Öffnungszeiten</h3><ul class="hours">${p.hours.map((h, i) => `<li class="${i === today ? 'today' : ''}">${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>${p.reviews.map(r => `<div class="rev">
           <div class="who">${esc(r.by)} <span class="stars">${'★'.repeat(Math.round(r.rating || 0))}</span></div>
-          <div class="when">${esc(r.when)}</div><p>${esc(r.text)}</p></div>`).join('')}
+          <div class="when">${esc(r.when)}</div>${(r.text || '').length > 200 ? `<p class="clamp" onclick="this.classList.remove('clamp')">${esc(r.text)}</p>` : `<p>${esc(r.text)}</p>`}</div>`).join('')}
         <a class="btn alt" style="margin-top:8px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>` : ''}
     </div></div>`;
   $('dlg').showModal();
@@ -531,7 +549,7 @@ async function search() {
         openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
         outdoor: pl.hasOutdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.isReservable,
         kids: pl.isGoodForChildren, kidsMenu: pl.hasMenuForChildren, breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
-        _photos: pl.photos || [], photos: out.length < 8 ? (pl.photos || []).slice(0, 1).map(photoObj).filter(Boolean) : [],
+        _photos: pl.photos || [], photos: out.length < 4 ? (pl.photos || []).slice(0, 1).map(photoObj).filter(Boolean) : [],
         reviews: (pl.reviews || []).map(r => ({text: r.text, rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
       });
     }
