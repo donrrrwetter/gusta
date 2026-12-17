@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#35524b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Essen finden">
+<title>Essen in der Nähe</title>
+<meta name="claude:search" content="Eine mobile Web-App, die Restaurants und Cafés in der Nähe zeigt. Man wählt einen Anlass wie Frühstück, schnelles Mittagessen, Kaffee und Kuchen, Date oder mit Kindern, dazu Filter wie Terrasse, vegetarisch, ruhig zum Arbeiten oder reservierbar. Oben steht groß ein Top-Tipp mit Foto und Stichworten aus den Rezensionen, darunter Alternativen; Favoriten lassen sich mit einem Herz merken. Per Text oder Sprache beschreibt man, worauf man Lust hat, und eine KI setzt die Filter. Ähnlich einer abgespeckten Restaurant-Suche wie in Google Maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f1,#141918);--card:light-dark(#fff,#1d2422);--ink:light-dark(#22302c,#eef2ef);--mute:light-dark(#66736e,#a9b6b1);
+--line:light-dark(#e4e1db,#2e3835);--top:#35524b;--acc:#e07a5f;--ok:#4a8c6f;--chip:light-dark(#efece6,#26302d);--tag:light-dark(#fbeee8,#3a2a24);--tagink:light-dark(#9b4a33,#f2b9a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+header{background:var(--top);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+.locbtn{flex:1;display:flex;align-items:center;gap:6px;height:44px;border:0;background:none;color:#fff;font-weight:700;font-size:17px;padding:0 4px;text-align:start}
+.locbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;flex:none}
+.icon.ki{background:var(--acc)}
+dialog.half{height:fit-content;max-height:90%;overflow:auto;margin:auto 0 0;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+dialog.half h2{font-size:22px;margin:0 0 12px}
+dialog.half>*,dialog.half form>*{max-width:600px;margin-inline:auto}
+dialog.half .btn{width:100%;flex:none}
+dialog.half .btn+*,dialog.half .where,dialog.half .askrow,dialog.half textarea{margin-top:10px}
+.where{display:flex;gap:8px}
+.where input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--chip);font-size:16px}
+.where .btn{width:auto;flex:none;padding:0 16px}
+#askDlg textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;resize:none;background:var(--chip);display:block}
+.askrow{display:flex;gap:8px}
+.askrow .btn{flex:1;width:auto}
+.mic{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;flex:none}
+.mic.on{background:var(--acc);color:#fff}
+.small{font-size:14px;color:var(--mute);margin:8px auto}
+.filters{padding:6px 0}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none;max-width:760px;margin:auto}
+.row::-webkit-scrollbar{display:none}
+.occ .chip{font-weight:600}
+.chip.filt{display:flex;align-items:center;gap:6px}
+.chip.filt b{background:var(--acc);color:#fff;border-radius:9px;font-size:12px;padding:0 6px;line-height:18px}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.feat[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+select.chip{appearance:none}
+main{max-width:760px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom))}
+.demo{background:#fbeee8;color:#7d3a26;border-radius:10px;padding:6px 12px;font-size:13px;margin-bottom:10px}
+:root[data-theme=dark] .demo{background:#3a1a10;color:#ffc4b3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .demo{background:#3a1a10;color:#ffc4b3}}
+.demo button{border:0;background:none;color:inherit;text-decoration:underline;padding:0;font-weight:600}
+.aibar{display:flex;gap:10px;align-items:flex-start;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:15px}
+.aibar p{margin:0;flex:1}
+.aibar button{border:0;background:none;color:var(--acc);font-weight:700;min-height:32px;padding:0}
+.card{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative}
+.ph{aspect-ratio:16/9;background:#cfc6bb;position:relative;overflow:hidden}
+.ph img,.ph .fake,.th img,.th .fake{width:100%;height:100%;object-fit:cover;display:block}
+.label{position:absolute;left:12px;top:12px;background:var(--acc);color:#fff;font-weight:800;font-size:14px;padding:5px 11px;border-radius:10px}
+.fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;border:0;background:#0000008c;color:#fff;display:grid;place-items:center;z-index:2}
+.fav[aria-pressed=true]{color:var(--acc);background:#fff}
+.body{padding:12px 14px 14px}
+.hero .btn{margin-top:12px;width:100%;height:46px}
+.hero .name{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 6px}
+.line{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;color:var(--mute)}
+.stars{color:#f5a300;font-weight:700}
+.stars b{color:var(--ink)}
+.on{color:var(--ok);font-weight:700}
+.why{margin:10px 0 0;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{background:var(--tag);color:var(--tagink);font-size:14px;font-weight:600;padding:3px 10px;border-radius:8px}
+.tags.small span{font-size:13px;padding:2px 8px}
+h2.alt{font-size:18px;margin:20px 0 6px}
+.rowc{display:flex;gap:12px;padding:8px;border-radius:14px;align-items:center;margin-bottom:8px}
+.th{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none;background:#cfc6bb}
+.rowc .info{flex:1}
+.rowc .name{font-size:16px;font-weight:800;line-height:1.2;margin:0 0 2px}
+.rowc .line{font-size:14px}
+.rowc .fav{position:static;flex:none;background:var(--chip);color:var(--mute)}
+.rowc .fav[aria-pressed=true]{color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.sheet{max-width:760px;margin:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:3;background:#000000a0;color:#fff;border:0;width:44px;height:44px;border-radius:22px;font-size:22px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#cfc6bb}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3}
+.gal img,.gal .fake{width:100%;height:100%;object-fit:cover;display:block}
+.attr{font-size:12px;color:var(--mute);padding:4px 16px 0}
+.attr a{color:inherit}
+.sec{padding:14px 16px 0}
+.sec h2{font-size:26px;line-height:1.1;margin:4px 0 6px}
+.sec h3{font-size:17px;margin:18px 0 6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{flex:1 1 140px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border:0}
+.btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
+.feats span{border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.hours{margin:0;padding:0;list-style:none;font-size:15px}
+.hours li.today{font-weight:700}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev .who{font-weight:600;font-size:15px}
+.rev .when{color:var(--mute);font-size:13px}
+.rev p{margin:6px 0 0;font-size:15px}
+.set{padding:calc(60px + env(safe-area-inset-top)) 18px 30px;max-width:560px;margin:auto}
+.set label{display:block;font-weight:600;margin:16px 0 6px}
+.set input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 12px;font-size:16px}
+.set ol{padding-left:20px;font-size:15px}
+.set small{color:var(--mute);display:block;margin-top:6px;font-size:14px}
+.meta{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="stick">
+<header>
+  <button class="locbtn" id="locBtn" aria-label="Standort ändern"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="loc">Wien Zentrum</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button class="icon ki" id="askBtn" hidden aria-label="KI-Suche: sag, worauf du Lust hast"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="icon" id="cog" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+<div class="filters">
+  <div class="row occ" id="occ" aria-label="Anlass"></div>
+  <div id="panel" hidden>
+    <div class="row" id="feats" aria-label="Wünsche"></div>
+    <div class="row">
+      <select class="chip" id="minR" aria-label="Mindestbewertung">
+        <option value="0">Jede Bewertung</option><option value="4">ab 4,0 ★</option><option value="4.3">ab 4,3 ★</option><option value="4.5">ab 4,5 ★</option>
+      </select>
+      <select class="chip" id="dist" aria-label="Entfernung">
+        <option value="500">bis 500 m</option><option value="1000">bis 1 km</option><option value="2000">bis 2 km</option><option value="5000">bis 5 km</option>
+      </select>
+      <select class="chip" id="sort" aria-label="Sortierung">
+        <option value="best">Beste zuerst</option><option value="near">Nächste zuerst</option><option value="count">Meiste Rezensionen</option>
+      </select>
+      <span id="prices" style="display:contents"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<main>
+  <div id="demoBox"></div>
+  <div id="aiBar"></div>
+  <div id="top"><div class="spin"></div></div>
+  <h2 class="alt" id="altH" hidden>Alternativen</h2>
+  <div id="list"></div>
+  <p class="meta"><span id="usage"></span><br>Daten, Fotos und Rezensionen von Google Maps. Stichworte fasst die KI aus den Rezensionen zusammen.</p>
+</main>
+
+<dialog id="locDlg" class="half">
+  <h2>Wo suchst du?</h2>
+  <button class="btn" id="me" type="button">Meinen Standort verwenden</button>
+  <form class="where" id="whereF">
+    <input id="where" type="search" placeholder="Anderer Ort, z. B. Naschmarkt" enterkeyhint="search" autocomplete="off" aria-label="Ort">
+    <button class="btn alt" type="submit">Suchen</button>
+  </form>
+  <p class="small" id="locMsg"></p>
+  <button class="btn alt" type="button" data-close>Schließen</button>
+</dialog>
+
+<dialog id="askDlg" class="half">
+  <form id="askF">
+    <h2><label for="ask">Worauf hast du Lust?</label></h2>
+    <textarea id="ask" rows="3" placeholder="z. B. Gemütliches Café mit gutem Kuchen, nicht zu teuer"></textarea>
+    <div class="askrow">
+      <button type="button" class="mic" id="mic" hidden aria-label="Spracheingabe starten"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="btn" type="submit" id="askGo">Mit KI finden</button>
+    </div>
+    <p class="small" id="askHint">Tipp: Das Mikrofon auf der iPhone-Tastatur antippen und einfach sprechen.</p>
+    <button class="btn alt" type="button" data-close>Abbrechen</button>
+  </form>
+</dialog>
+
+<dialog id="dlg"><button class="close" id="x" aria-label="Schließen">×</button><div id="dlgBody"></div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ff_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('ff_' + k, JSON.stringify(v)); } catch {} }
+};
+const EXP = ['EXPENSIVE','VERY_EXPENSIVE'];
+
+/* Anlässe: welche Google-Typen gesucht werden und was passen muss (Annahmen, leicht änderbar) */
+const OCC = [
+  {id:'all', label:'Alles', g:['restaurant','cafe','coffee_shop','bakery','bar'], m:() => true},
+  {id:'breakfast', label:'Frühstück', g:['breakfast_restaurant','brunch_restaurant','cafe','coffee_shop','bakery'],
+    m:p => p.breakfast === true || /breakfast|brunch|bakery/.test(p.primaryType || '')},
+  {id:'lunch', label:'Schnelles Mittagessen', g:['restaurant','fast_food_restaurant','sandwich_shop','asian_restaurant','vietnamese_restaurant','pizza_restaurant'],
+    m:p => !EXP.includes(p.priceLevel) && p.lunch !== false && !/bar|cafe|coffee|bakery/.test(p.primaryType || ''), sort:'near'},
+  {id:'cake', label:'Kaffee & Kuchen', g:['cafe','coffee_shop','bakery','confectionery','dessert_shop'],
+    m:p => /cafe|coffee|bakery|confection|dessert/.test(p.primaryType || '') || p.dessert === true},
+  {id:'date', label:'Date', g:['restaurant','wine_bar','bar','italian_restaurant','french_restaurant'],
+    m:p => (p.rating || 0) >= 4.3 && p.priceLevel !== 'INEXPENSIVE' && !/fast_food|bakery|coffee/.test(p.primaryType || '')},
+  {id:'kids', label:'Mit Kindern', g:['restaurant','cafe','pizza_restaurant','ice_cream_shop'],
+    m:p => p.kids === true || p.kidsMenu === true},
+  {id:'fav', label:'♥ Favoriten', m:() => true}
+];
+const FEATS = [
+  {id:'open', label:'Jetzt offen', m:p => p.openNow === true},
+  {id:'terrace', label:'Terrasse', m:p => p.outdoor === true},
+  {id:'veg', label:'Vegetarisch', m:p => p.veg === true || /vegan|vegetarian/.test(p.primaryType || '')},
+  {id:'quiet', label:'Ruhig zum Arbeiten', m:p => isQuiet(p)},
+  {id:'reserve', label:'Reservierbar', m:p => p.reservable === true}
+];
+const PRICES = [['INEXPENSIVE','€'],['MODERATE','€€'],['EXPENSIVE','€€€'],['VERY_EXPENSIVE','€€€€']];
+const PRICE_SIGN = Object.fromEntries(PRICES);
+const TYPE_DE = {restaurant:'Restaurant',cafe:'Café',coffee_shop:'Kaffeehaus',bakery:'Bäckerei',bar:'Bar',wine_bar:'Weinbar',vegetarian_restaurant:'Vegetarisch',vegan_restaurant:'Vegan',italian_restaurant:'Italienisch',pizza_restaurant:'Pizza',japanese_restaurant:'Japanisch',sushi_restaurant:'Sushi',thai_restaurant:'Thai',vietnamese_restaurant:'Vietnamesisch',chinese_restaurant:'Chinesisch',korean_restaurant:'Koreanisch',indian_restaurant:'Indisch',asian_restaurant:'Asiatisch',breakfast_restaurant:'Frühstück',brunch_restaurant:'Brunch',austrian_restaurant:'Österreichisch',fast_food_restaurant:'Fast Food',hamburger_restaurant:'Burger',sandwich_shop:'Sandwiches',ice_cream_shop:'Eis',mediterranean_restaurant:'Mediterran',greek_restaurant:'Griechisch',turkish_restaurant:'Türkisch',middle_eastern_restaurant:'Orientalisch',steak_house:'Steakhaus',seafood_restaurant:'Fisch',mexican_restaurant:'Mexikanisch',french_restaurant:'Französisch',spanish_restaurant:'Spanisch',pub:'Pub',confectionery:'Konditorei',dessert_shop:'Desserts'};
+
+const st = {
+  occ: store.get('occ', 'all'), feats: store.get('feats2', ['open']), minR: store.get('minR', '0'),
+  dist: store.get('dist', '1000'), sort: store.get('sort', 'best'), prices: store.get('prices', []),
+  center: store.get('center', {lat:48.2085, lng:16.3721}), place: store.get('place', 'Wien Zentrum'),
+  favs: store.get('favs', {}), tags: store.get('tags', {}),
+  results: [], demo: true, loading: false, more: false, ai: null
+};
+if (!OCC.some(o => o.id === st.occ)) st.occ = 'all';
+
+/* ---------- Hilfen ---------- */
+function km(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtDist = d => d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', ',') + ' km';
+const walk = d => Math.max(1, Math.round(d * 1000 / 80)) + ' Min. zu Fuß';
+const fmtR = r => r ? r.toFixed(1).replace('.', ',') : '–';
+const typeLabel = p => TYPE_DE[p.primaryType] || (p.types || []).map(t => TYPE_DE[t]).find(Boolean) || 'Lokal';
+const mapsUrl = p => p.googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`;
+const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&destination_place_id=${encodeURIComponent(p.id)}&travelmode=walking`;
+function isQuiet(p) {
+  const t = st.tags[p.id];
+  if (t && typeof t.q === 'boolean') return t.q;
+  return (p.reviews || []).some(r => /ruhig|laptop|arbeiten|wlan|wifi|steckdose/i.test(r.text || ''));
+}
+const heart = on => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.3 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>`;
+
+function fakePhoto(seed, label) {
+  const hues = [18, 150, 35, 170, 10, 95, 28, 190];
+  const h = hues[seed % hues.length];
+  return `<svg class="fake" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Platzhalter für Foto">
+    <rect width="160" height="100" fill="hsl(${h} 30% 72%)"/>
+    <circle cx="${40 + seed*13 % 80}" cy="55" r="34" fill="hsl(${h+20} 35% 62%)"/>
+    <circle cx="${110 - seed*7 % 40}" cy="40" r="22" fill="hsl(${h+40} 45% 80%)"/>
+    <ellipse cx="80" cy="78" rx="46" ry="12" fill="#fff" opacity=".85"/>
+    <ellipse cx="80" cy="74" rx="30" ry="7" fill="hsl(${h} 40% 64%)"/>
+    <text x="8" y="94" font-size="7" fill="#fff" opacity=".8" font-family="sans-serif">${esc(label)}</text></svg>`;
+}
+const seedOf = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0);
+const photoHtml = p => p.photos?.[0]?.url ? `<img src="${esc(p.photos[0].url)}" alt="" loading="lazy">` : fakePhoto(seedOf(p.id), typeLabel(p));
+
+/* ---------- Filter-UI ---------- */
+function drawChips() {
+  const n = st.feats.length + (st.minR !== '0') + st.prices.length + (st.dist !== '1000') + (st.sort !== 'best' && st.sort !== (OCC.find(o => o.id === st.occ)?.sort));
+  $('occ').innerHTML = `<button class="chip filt" id="filtBtn" aria-expanded="${st.more}">Filter${n ? ` <b>${n}</b>` : ''}</button>`
+    + OCC.map(o => `<button class="chip" data-o="${o.id}" aria-pressed="${st.occ === o.id}">${o.label}</button>`).join('');
+  $('feats').innerHTML = FEATS.map(f => `<button class="chip feat" data-f="${f.id}" aria-pressed="${st.feats.includes(f.id)}">${f.label}</button>`).join('');
+  $('panel').hidden = !st.more;
+  $('prices').innerHTML = PRICES.map(([k, s]) => `<button class="chip" data-p="${k}" aria-pressed="${st.prices.includes(k)}">${s}</button>`).join('');
+  $('minR').value = st.minR; $('dist').value = st.dist; $('sort').value = st.sort;
+  $('loc').textContent = st.place;
+}
+function save() { for (const k of ['occ','minR','dist','sort','prices']) store.set(k, st[k]); store.set('feats2', st.feats); }
+
+$('occ').addEventListener('click', e => {
+  if (e.target.closest('#filtBtn')) { st.more = !st.more; drawChips(); return; }
+  const b = e.target.closest('[data-o]'); if (!b) return;
+  const o = OCC.find(x => x.id === b.dataset.o);
+  const refetch = st.occ !== o.id && o.id !== 'fav';
+  st.occ = o.id; st.sort = o.sort || 'best'; st.ai = null; save(); drawChips();
+  refetch ? search() : render();
+});
+$('feats').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
+  st.feats = st.feats.includes(f) ? st.feats.filter(x => x !== f) : [...st.feats, f];
+  save(); drawChips(); render();
+});
+$('prices').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p;
+  st.prices = st.prices.includes(p) ? st.prices.filter(x => x !== p) : [...st.prices, p];
+  save(); drawChips(); render();
+});
+$('minR').addEventListener('change', e => { st.minR = e.target.value; save(); render(); });
+$('sort').addEventListener('change', e => { st.sort = e.target.value; save(); render(); });
+$('dist').addEventListener('change', e => { st.dist = e.target.value; save(); search(); });
+
+/* ---------- Auswahl und Reihenfolge ---------- */
+function pool() {
+  if (st.occ !== 'fav') return st.results;
+  const now = Object.fromEntries(st.results.map(p => [p.id, p]));
+  return Object.values(st.favs).map(f => now[f.id] || f);
+}
+function filtered() {
+  const occ = OCC.find(o => o.id === st.occ);
+  let r = pool().map(p => ({...p, d: km(st.center, p)}));
+  if (st.occ !== 'fav') r = r.filter(p => p.d <= +st.dist / 1000 * 1.15 && occ.m(p));
+  for (const f of FEATS) if (st.feats.includes(f.id)) r = r.filter(f.m);
+  if (+st.minR) r = r.filter(p => (p.rating || 0) >= +st.minR);
+  if (st.prices.length) r = r.filter(p => st.prices.includes(p.priceLevel));
+  const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5) - p.d * 0.15;
+  if (st.sort === 'near') r.sort((a, b) => a.d - b.d);
+  else if (st.sort === 'count') r.sort((a, b) => (b.count || 0) - (a.count || 0));
+  else r.sort((a, b) => score(b) - score(a));
+  if (st.ai?.picks?.length) {
+    for (const x of st.ai.picks) if (!r.some(p => p.id === x.id)) { const p = pool().find(y => y.id === x.id); if (p) r.push({...p, d: km(st.center, p)}); }
+    const pos = id => { const i = st.ai.picks.findIndex(x => x.id === id); return i < 0 ? 99 : i; };
+    r.sort((a, b) => pos(a.id) - pos(b.id));
+  }
+  return r;
+}
+
+/* ---------- Darstellung ---------- */
+const tagsHtml = (p, cls = '') => st.tags[p.id]?.t?.length ? `<div class="tags ${cls}">${st.tags[p.id].t.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '';
+function until(p) {
+  const h = p.hours?.[(new Date().getDay() + 6) % 7] || '';
+  const m = h.match(/(\d{1,2}[:.]\d{2})(?:\s*Uhr)?\s*$/);
+  return m ? ' bis ' + m[1].replace('.', ':') : '';
+}
+const openTxt = (p, long) => p.openNow === true ? `<span class="on">Offen${long ? esc(until(p)) : ''}</span>` : p.openNow === false ? '<span>Geschlossen</span>' : '';
+const favBtn = p => `<button class="fav" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}">${heart(!!st.favs[p.id])}</button>`;
+
+function render() {
+  $('usage').textContent = st.demo ? '' : `Diesen Monat: ${usage().n} Google-Suchen`;
+  $('demoBox').innerHTML = st.demo
+    ? `<div class="demo"><b>Beispieldaten</b> zum Ausprobieren · <button id="toSet">Google-Schlüssel eintragen</button></div>` : '';
+  $('aiBar').innerHTML = st.ai ? `<div class="aibar"><p>${esc(st.ai.summary || 'KI-Auswahl')}${st.ai.note ? ' ' + esc(st.ai.note) : ''}</p><button id="aiReset">Zurücksetzen</button></div>` : '';
+  if (st.loading) { $('top').innerHTML = '<div class="spin"></div>'; $('list').innerHTML = ''; $('altH').hidden = true; return; }
+  const r = filtered();
+  if (!r.length) {
+    $('top').innerHTML = `<div class="empty">${st.occ === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Lokal auf das Herz.' : 'Nichts gefunden. Nimm einen Filter weg oder such weiter weg (Mehr Filter).'}</div>`;
+    $('list').innerHTML = ''; $('altH').hidden = true; return;
+  }
+  const [t, ...rest] = r;
+  const why = st.ai?.picks?.find(x => x.id === t.id)?.why;
+  $('top').innerHTML = `<article class="card hero" data-i="${esc(t.id)}" tabindex="0" aria-label="${esc(t.name)} öffnen">
+    <div class="ph">${photoHtml(t)}<span class="label">${st.occ === 'fav' ? 'Favorit' : 'Top-Tipp'}</span>${favBtn(t)}</div>
+    <div class="body">
+      <h2 class="name">${esc(t.name)}</h2>
+      <div class="line"><span class="stars">★ <b>${fmtR(t.rating)}</b></span><span>${(t.count || 0).toLocaleString('de-AT')} Rezensionen</span>${t.priceLevel ? `<span>${PRICE_SIGN[t.priceLevel] || ''}</span>` : ''}</div>
+      <div class="line"><span>${esc(typeLabel(t))}</span><span>${walk(t.d)}</span>${openTxt(t, true)}</div>
+      ${tagsHtml(t)}
+      ${why ? `<p class="why">${esc(why)}</p>` : ''}
+      <a class="btn" href="${esc(routeUrl(t))}" target="_blank" rel="noopener">Hinbringen</a>
+    </div></article>`;
+  $('altH').hidden = !rest.length;
+  $('list').innerHTML = rest.slice(0, 15).map(p => `<article class="card rowc" data-i="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)} öffnen">
+      <div class="th">${photoHtml(p)}</div>
+      <div class="info">
+        <h3 class="name">${esc(p.name)}</h3>
+        <div class="line"><span class="stars">★ <b>${fmtR(p.rating)}</b></span><span>${esc(typeLabel(p))}</span><span>${fmtDist(p.d)}</span>${p.openNow === false ? '<span>Geschlossen</span>' : ''}</div>
+      </div>${favBtn(p)}</article>`).join('');
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#toSet')) { openSettings(); return; }
+  if (e.target.closest('#aiReset')) { st.ai = null; render(); return; }
+  const fb = e.target.closest('[data-fav]');
+  if (fb) { toggleFav(fb.dataset.fav); return; }
+  if (e.target.closest('a')) return;
+  const c = e.target.closest('main .card'); if (c) openById(c.dataset.i);
+  const cl = e.target.closest('[data-close]'); if (cl) cl.closest('dialog').close();
+});
+document.addEventListener('keydown', e => {
+  const c = e.target.closest?.('main .card');
+  if (c && e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openById(c.dataset.i); }
+});
+function findPlace(id) { return st.results.find(x => x.id === id) || st.favs[id]; }
+async function openById(id) { const p = findPlace(id); if (!p) return; await loadMorePhotos(p); openDetail(p); }
+
+function toggleFav(id) {
+  if (st.favs[id]) delete st.favs[id];
+  else {
+    const p = findPlace(id); if (!p) return;
+    const {_photos, photos, d, ...snap} = p;   // Foto-Links laufen ab, darum nicht speichern
+    st.favs[id] = {...snap, photos: []};
+  }
+  store.set('favs', st.favs);
+  render();
+  if ($('dlg').open) { const b = $('dlgBody').querySelector('[data-fav]'); if (b) { const on = !!st.favs[id]; b.setAttribute('aria-pressed', on); b.innerHTML = heart(on) + (on ? ' Gemerkt' : ' Merken'); } }
+}
+
+function openDetail(p) {
+  const d = km(st.center, p);
+  const today = (new Date().getDay() + 6) % 7;
+  const photos = p.photos?.length ? p.photos : [null, null, null];
+  const yes = [p.outdoor && 'Terrasse', (p.veg || /vegan|vegetarian/.test(p.primaryType || '')) && 'Vegetarisch', p.reservable && 'Reservierbar',
+    (p.kids || p.kidsMenu) && 'Kinderfreundlich', p.breakfast && 'Frühstück', isQuiet(p) && 'Ruhig zum Arbeiten'].filter(Boolean);
+  $('dlgBody').innerHTML = `<div class="sheet">
+    <div class="gal">${photos.map((ph, i) => ph?.url ? `<img src="${esc(ph.url)}" alt="Foto ${i+1} von ${esc(p.name)}" loading="lazy">` : `<div>${fakePhoto(seedOf(p.id) + i, typeLabel(p))}</div>`).join('')}</div>
+    ${p.photos?.[0]?.by ? `<div class="attr">Foto: ${/^https:/.test(p.photos[0].byUri || '') ? `<a href="${esc(p.photos[0].byUri)}" target="_blank" rel="noopener">${esc(p.photos[0].by)}</a>` : esc(p.photos[0].by)}${photos.length > 1 ? ' · wischen für mehr' : ''}</div>` : '<div class="attr">Wischen für mehr Fotos</div>'}
+    <div class="sec">
+      <h2>${esc(p.name)}</h2>
+      <div class="line"><span class="stars">★ <b>${fmtR(p.rating)}</b></span><span>${(p.count || 0).toLocaleString('de-AT')} Rezensionen</span>${p.priceLevel ? `<span>${PRICE_SIGN[p.priceLevel] || ''}</span>` : ''}</div>
+      <div class="line"><span>${esc(typeLabel(p))}</span><span>${fmtDist(d)} · ${walk(d)}</span>${openTxt(p)}</div>
+      ${p.address ? `<div class="line" style="margin-top:4px">${esc(p.address)}</div>` : ''}
+      ${tagsHtml(p)}
+      ${yes.length ? `<div class="feats">${yes.map(y => `<span>✓ ${y}</span>`).join('')}</div>` : ''}
+      <div class="btns">
+        <a class="btn" href="${esc(routeUrl(p))}" target="_blank" rel="noopener">Route</a>
+        <a class="btn alt" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">In Google Maps</a>
+        <button class="btn alt" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}">${heart(!!st.favs[p.id])} ${st.favs[p.id] ? 'Gemerkt' : 'Merken'}</button>
+      </div>
+      ${p.hours?.length ? `<h3>Öffnungszeiten</h3><ul class="hours">${p.hours.map((h, i) => `<li class="${i === today ? 'today' : ''}">${esc(h)}</li>`).join('')}</ul>` : ''}
+      ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>${p.reviews.map(r => `<div class="rev">
+          <div class="who">${esc(r.by)} <span class="stars">${'★'.repeat(Math.round(r.rating || 0))}</span></div>
+          <div class="when">${esc(r.when)}</div><p>${esc(r.text)}</p></div>`).join('')}
+        <a class="btn alt" style="margin-top:8px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>` : ''}
+    </div></div>`;
+  $('dlg').showModal();
+  $('dlg').scrollTop = 0;
+}
+$('dlgBody').addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (b) { e.stopPropagation(); toggleFav(b.dataset.fav); } });
+$('x').addEventListener('click', () => $('dlg').close());
+
+/* ---------- Einstellungen ---------- */
+function openSettings() {
+  const k = store.get('key', '');
+  $('dlgBody').innerHTML = `<form class="set" id="setF">
+    <h2 style="font-size:28px;margin:0">Google-Schlüssel</h2>
+    <p>Für echte Lokale, Fotos und Rezensionen braucht die App einen eigenen Google-Maps-API-Schlüssel. Er bleibt nur auf diesem Gerät gespeichert.</p>
+    <label for="apiKey">API-Schlüssel</label>
+    <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(k)}">
+    <small>Leer lassen und speichern = zurück zu den Beispieldaten.</small>
+    <div class="btns"><button class="btn" type="submit">Speichern</button></div>
+    <h3>So bekommst du einen Schlüssel</h3>
+    <ol>
+      <li>Auf console.cloud.google.com ein Projekt anlegen und ein Rechnungskonto verbinden (Google verlangt das, auch für die Gratis-Kontingente).</li>
+      <li>„Maps JavaScript API“ und „Places API (New)“ aktivieren.</li>
+      <li>Unter „Anmeldedaten“ einen API-Schlüssel erstellen und auf die Adresse dieser Seite (HTTP-Referrer) und diese zwei APIs beschränken.</li>
+      <li>Unter „Kontingente“ ein Tageslimit setzen, z. B. 30 Anfragen pro Tag, damit es gratis bleibt.</li>
+    </ol>
+  </form>`;
+  $('dlg').showModal();
+  $('setF').addEventListener('submit', e => { e.preventDefault(); store.set('key', $('apiKey').value.trim()); location.reload(); });
+}
+$('cog').addEventListener('click', openSettings);
+
+function usage() {
+  const m = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
+  const u = store.get('usage', {m, n: 0});
+  return u.m === m ? u : {m, n: 0};
+}
+function bump() { const u = usage(); u.n++; store.set('usage', u); }
+
+/* ---------- Standort ---------- */
+$('locBtn').addEventListener('click', () => { $('locMsg').textContent = ''; $('locDlg').showModal(); });
+$('me').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('locMsg').textContent = 'Standort nicht verfügbar.'; return; }
+  $('locMsg').textContent = 'Suche deinen Standort…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    st.center = {lat: pos.coords.latitude, lng: pos.coords.longitude}; st.place = 'Dein Standort';
+    store.set('center', st.center); store.set('place', st.place); $('locDlg').close(); drawChips(); search();
+  }, () => { $('locMsg').textContent = 'Standort nicht verfügbar. Gib einen Ort ein.'; }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+});
+$('whereF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('where').value.trim(); if (!q) return;
+  if (st.demo) { $('locMsg').textContent = 'Ortssuche geht erst mit Google-Schlüssel.'; return; }
+  try {
+    const {Place} = await google.maps.importLibrary('places');
+    bump();
+    const {places} = await Place.searchByText({textQuery: q, fields: ['displayName','location'], locationBias: {lat: 48.2085, lng: 16.3721}, maxResultCount: 1, language: 'de', region: 'at'});
+    if (!places.length) { $('locMsg').textContent = 'Ort nicht gefunden.'; return; }
+    const pl = places[0];
+    st.center = {lat: pl.location.lat(), lng: pl.location.lng()}; st.place = pl.displayName || q;
+    store.set('center', st.center); store.set('place', st.place); $('where').value = ''; $('where').blur(); $('locDlg').close();
+    drawChips(); search();
+  } catch (err) { $('locMsg').textContent = 'Fehler bei der Ortssuche: ' + err.message; }
+});
+
+/* ---------- Google Places ---------- */
+async function search() {
+  if (st.demo) { st.results = demoData(); render(); summarize(); return; }
+  if (st.occ === 'fav') { render(); return; }
+  st.loading = true; render();
+  try {
+    const {Place, SearchNearbyRankPreference} = await google.maps.importLibrary('places');
+    const o = OCC.find(x => x.id === st.occ) || OCC[0];
+    bump();
+    const {places} = await Place.searchNearby({
+      fields: ['id','displayName','location','rating','userRatingCount','priceLevel','regularOpeningHours','utcOffsetMinutes','businessStatus','photos','reviews','formattedAddress','primaryType','types','googleMapsURI',
+        'hasOutdoorSeating','servesVegetarianFood','isReservable','isGoodForChildren','hasMenuForChildren','servesBreakfast','servesLunch','servesDessert'],
+      locationRestriction: {center: st.center, radius: +st.dist},
+      includedTypes: o.g, maxResultCount: 20,
+      rankPreference: SearchNearbyRankPreference.POPULARITY,
+      language: 'de', region: 'at'
+    });
+    const out = [];
+    for (const pl of places) {
+      if (pl.businessStatus && pl.businessStatus !== 'OPERATIONAL') continue;
+      let openNow; try { openNow = await pl.isOpen(); } catch {}
+      out.push({
+        id: pl.id, name: pl.displayName, lat: pl.location.lat(), lng: pl.location.lng(),
+        rating: pl.rating, count: pl.userRatingCount, priceLevel: pl.priceLevel || null,
+        primaryType: pl.primaryType, types: pl.types, address: pl.formattedAddress, googleMapsURI: pl.googleMapsURI,
+        openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
+        outdoor: pl.hasOutdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.isReservable,
+        kids: pl.isGoodForChildren, kidsMenu: pl.hasMenuForChildren, breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
+        _photos: pl.photos || [], photos: (pl.photos || []).slice(0, 1).map(photoObj),
+        reviews: (pl.reviews || []).map(r => ({text: r.text, rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
+      });
+    }
+    st.results = out;
+  } catch (err) {
+    st.results = []; st.loading = false;
+    $('top').innerHTML = `<div class="empty">Google-Anfrage fehlgeschlagen: ${esc(err.message)}<br>Schlüssel und freigeschaltete APIs prüfen.</div>`;
+    return;
+  }
+  st.loading = false; render(); summarize();
+}
+function photoObj(ph) {
+  const a = ph.authorAttributions?.[0];
+  return {url: ph.getURI({maxWidth: 900}), by: a?.displayName, byUri: a?.uri};
+}
+// Weitere Fotos erst beim Öffnen laden: jedes Foto ist eine eigene (abgerechnete) Anfrage.
+async function loadMorePhotos(p) { if (p._photos?.length > (p.photos?.length || 0)) p.photos = p._photos.slice(0, 6).map(photoObj); }
+
+/* ---------- KI (Claude) ---------- */
+let sample = null, dict = null, listening = false, summarizing = false;
+const nowText = () => new Date().toLocaleString('de-AT', {weekday: 'long', hour: '2-digit', minute: '2-digit'});
+
+// Stichworte aus den Rezensionen, einmal pro Lokal, im Gerät zwischengespeichert
+async function summarize() {
+  if (!sample || summarizing) return;
+  const todo = st.results.filter(p => !st.tags[p.id] && p.reviews?.length).slice(0, 20);
+  if (!todo.length) return;
+  summarizing = true;
+  try {
+    const data = todo.map(p => ({id: p.id, name: p.name, art: typeLabel(p), rezensionen: p.reviews.slice(0, 5).map(r => (r.text || '').slice(0, 300))}));
+    const res = await sample.json(
+`Fasse für jedes Lokal die Rezensionen in genau 3 kurzen deutschen Stichworten zusammen (je 1 bis 3 Wörter, konkret, z. B. "Top Apfelstrudel", "Laut am Abend", "Netter Service").
+Sag außerdem, ob es laut Rezensionen ruhig genug zum Arbeiten mit Laptop ist (true/false, im Zweifel false).
+Antworte nur mit JSON: {"<id>": {"t": ["...","...","..."], "q": true|false}}
+Lokale: ${JSON.stringify(data)}`, {modelTier: 'quick'});
+    for (const p of todo) {
+      const v = res?.[p.id];
+      if (v && Array.isArray(v.t)) st.tags[p.id] = {t: v.t.slice(0, 3).map(x => String(x).slice(0, 30)), q: v.q === true};
+    }
+    const keys = Object.keys(st.tags);
+    if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete st.tags[k];
+    store.set('tags', st.tags);
+    render();
+  } catch {} finally { summarizing = false; }
+}
+
+(async () => {
+  try { sample = await window.claude?.use?.('sample'); } catch {}
+  if (!sample) return;   // ausserhalb von Claude: KI-Teile bleiben aus
+  $('askBtn').hidden = false;
+  $('askBtn').addEventListener('click', () => { $('askDlg').showModal(); $('ask').focus(); });
+  summarize();
+  try { dict = await window.claude.use('dictation'); } catch {}
+  if (!dict) return;
+  $('mic').hidden = false;
+  $('askHint').textContent = 'Mikrofon antippen und sprechen, oder einfach tippen.';
+  let base = '';
+  dict.onPartial(({text}) => { $('ask').value = (base + ' ' + text).trim(); });
+  dict.onFinal(({text}) => { base = (base + ' ' + text).trim(); $('ask').value = base; });
+  dict.onState(({state}) => {
+    const was = listening;
+    listening = state === 'listening';
+    $('mic').classList.toggle('on', listening);
+    $('mic').setAttribute('aria-label', listening ? 'Spracheingabe beenden' : 'Spracheingabe starten');
+    if (was && !listening && $('ask').value.trim()) askAI();
+  });
+  $('mic').addEventListener('click', () => {
+    if (listening) { dict.stop().catch(() => {}); return; }
+    base = '';
+    dict.start().catch(err => { if (err?.code === 'not_granted' || err?.message === 'not_granted') $('mic').hidden = true; });
+  });
+})();
+
+$('askF').addEventListener('submit', e => { e.preventDefault(); askAI(); });
+
+function applyAI(f) {
+  const ok = (v, list) => list.includes(v);
+  let refetch = false;
+  if (ok(f.occ, OCC.map(o => o.id).filter(x => x !== 'fav')) && f.occ !== st.occ) { st.occ = f.occ; refetch = true; }
+  if (Array.isArray(f.feats)) st.feats = f.feats.filter(x => FEATS.some(y => y.id === x));
+  if (ok(String(f.minR), ['0','4','4.3','4.5'])) st.minR = String(f.minR);
+  if (Array.isArray(f.prices)) st.prices = f.prices.filter(p => PRICE_SIGN[p]);
+  if (ok(String(f.dist), ['500','1000','2000','5000']) && String(f.dist) !== st.dist) { st.dist = String(f.dist); refetch = true; }
+  if (ok(f.sort, ['best','near','count'])) st.sort = f.sort;
+  save(); drawChips();
+  return refetch;
+}
+
+async function askAI() {
+  const q = $('ask').value.trim();
+  if (!q || !sample) return;
+  $('ask').blur(); $('askDlg').close();
+  $('askGo').disabled = true; $('askGo').textContent = 'Denke nach…';
+  st.ai = {summary: 'Die KI sucht passende Lokale…'}; render();
+  try {
+    const f = await sample.json(
+`Du hilfst bei der Suche nach Restaurants und Cafés. Jetzt ist ${nowText()}.
+Wandle den Wunsch in Filter um. Setze nur, was der Wunsch nahelegt, sonst den Standardwert.
+Antworte nur mit JSON:
+{"occ": Anlass, einer von ${JSON.stringify(OCC.filter(o => o.id !== 'fav').map(o => o.id + ' (' + o.label + ')'))}, nur die id, Standard "all",
+ "feats": Teilmenge von ["open","terrace","veg","quiet","reserve"] (open = jetzt offen; nur wenn er jetzt oder gleich hin will; terrace = draußen sitzen; veg = vegetarisch/vegan; quiet = ruhig zum Arbeiten; reserve = reservierbar),
+ "minR": "0" | "4" | "4.3" | "4.5" (bei "gut", "top" o. ä. "4.3"),
+ "prices": Teilmenge von ["INEXPENSIVE","MODERATE","EXPENSIVE","VERY_EXPENSIVE"] oder [] für egal,
+ "dist": "500" | "1000" | "2000" | "5000" in Metern (Standard "${st.dist}"),
+ "sort": "best" | "near" | "count",
+ "summary": ein kurzer deutscher Satz, was du verstanden hast}
+
+Wunsch: """${q}"""`, {modelTier: 'quick'});
+    st.ai = null;
+    if (applyAI(f || {})) await search();
+    let cand = filtered();
+    if (!cand.length) cand = st.results.map(p => ({...p, d: km(st.center, p)}));
+    const list = cand.slice(0, 25).map(p => ({
+      id: p.id, name: p.name, art: typeLabel(p), sterne: p.rating, rezensionen: p.count,
+      preis: PRICE_SIGN[p.priceLevel] || '?', entfernung: fmtDist(p.d), offen: p.openNow,
+      stichworte: st.tags[p.id]?.t, stimmen: (p.reviews || []).slice(0, 3).map(r => (r.text || '').slice(0, 220))
+    }));
+    const r = await sample.json(
+`Wähle aus diesen Lokalen die bis zu 4 passendsten für den Wunsch, bestes zuerst.
+Achte auf Inhalt der Rezensionen, Art, Bewertung, Preis, Entfernung und ob offen.
+Antworte nur mit JSON: {"picks":[{"id":"...","why":"Begründung auf Deutsch, höchstens 15 Wörter"}],"note":"nur falls nichts gut passt, kurzer Hinweis, sonst leer"}
+
+Wunsch: """${q}"""
+Lokale: ${JSON.stringify(list)}`, {modelTier: 'quick'});
+    const picks = (r?.picks || []).filter(x => st.results.some(p => p.id === x.id)).slice(0, 4).map(x => ({id: x.id, why: String(x.why || '')}));
+    st.ai = {summary: String(f?.summary || ''), note: String(r?.note || ''), picks};
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } catch (err) {
+    const msg = err?.code === 'rate_limited' ? 'Die KI ist gerade ausgelastet. Bitte gleich nochmal.' :
+      err?.code === 'not_granted' ? 'Die KI-Suche wurde nicht erlaubt.' : 'Das hat nicht geklappt. Bitte nochmal versuchen.';
+    st.ai = {summary: msg}; render();
+  } finally {
+    $('askGo').disabled = false; $('askGo').textContent = 'Mit KI finden';
+  }
+}
+
+/* ---------- Beispieldaten (erfunden) ---------- */
+function demoData() {
+  const c = st.center;
+  // name, typ, sterne, anzahl, preis, offen, [dLat,dLng], {eigenschaften}, rezensionen
+  const raw = [
+    ['Café Lindengrün','cafe',4.6,1840,'MODERATE',true,[.0021,.0012],{outdoor:true,veg:true,breakfast:true,dessert:true,kids:true},
+      ['Der beste Apfelstrudel im Bezirk, ruhige Ecke zum Lesen.','Schöner Gastgarten im Sommer, Kellner manchmal langsam.','Gemütlich, gutes WLAN, ich arbeite hier oft am Laptop.']],
+    ['Trattoria Due Ponti','italian_restaurant',4.4,962,'MODERATE',true,[-.0034,.0041],{outdoor:true,veg:true,reservable:true,kids:true,kidsMenu:true,lunch:true},
+      ['Hausgemachte Pasta, freundlicher Service, abends reservieren.','Mittagsmenü um 11,90 € ist super.','Mit Kindern sehr entspannt, es gibt Malstifte.']],
+    ['Gasthaus zur Stiege','austrian_restaurant',4.5,3120,'MODERATE',false,[.0052,-.0031],{outdoor:true,reservable:true,kids:true,kidsMenu:true,lunch:true},
+      ['Schnitzel riesig und knusprig, Erdäpfelsalat wie bei Oma.','Am Abend sehr laut und voll.','Typisches Wiener Beisl, faire Preise.']],
+    ['Kaffeerösterei Halbmond','coffee_shop',4.8,512,'INEXPENSIVE',true,[-.0011,-.0024],{veg:true,breakfast:true,dessert:true},
+      ['Flat White auf Spitzenniveau, kleine Auswahl an Kuchen.','Ruhig, viele arbeiten hier mit Laptop, Steckdosen vorhanden.','Bester Kaffee der Gegend, wenig Platz.']],
+    ['Saigon Garden','vietnamese_restaurant',4.3,1288,'INEXPENSIVE',true,[.0071,.0058],{veg:true,lunch:true},
+      ['Pho schnell und günstig, mittags oft voll.','In 10 Minuten gegessen, perfekt für die Mittagspause.','Vegane Sommerrollen sehr gut.']],
+    ['Bäckerei Morgenrot','bakery',4.2,406,'INEXPENSIVE',true,[-.0062,.0009],{breakfast:true,dessert:true,veg:true},
+      ['Frisches Sauerteigbrot, Zimtschnecken ab 7 Uhr.','Nur ein paar Stehtische.','Croissants wie in Paris.']],
+    ['Blattwerk','vegan_restaurant',4.7,734,'MODERATE',false,[.0094,-.0072],{veg:true,reservable:true,outdoor:true},
+      ['Kreative vegane Küche, auch für Fleischesser ein Erlebnis.','Schönes Licht, perfekt für ein Date.','Portionen eher klein.']],
+    ['Weinbar Rebstock','wine_bar',4.4,289,'EXPENSIVE',false,[-.0089,-.0063],{reservable:true},
+      ['Große Auswahl an österreichischen Weinen, nette Kleinigkeiten.','Kerzenlicht und gute Musik, ideal zu zweit.','Etwas teuer, aber es lohnt sich.']],
+    ['Sushi Kaze','sushi_restaurant',4.1,1543,'EXPENSIVE',true,[.0131,.0102],{reservable:true,lunch:true},
+      ['Frischer Fisch, Omakase lohnt sich.','Service flott, Ambiente modern.','Mittags Bento-Box zu fairem Preis.']],
+    ['Frühstückshaus Sonnseite','breakfast_restaurant',4.6,2210,'MODERATE',true,[-.0141,.0117],{breakfast:true,veg:true,outdoor:true,kids:true,kidsMenu:true},
+      ['Eggs Benedict perfekt, am Wochenende Wartezeit.','Riesige Frühstücksplatten, auch vegan.','Kinderecke vorhanden, sehr familienfreundlich.']],
+    ['Pizzeria Fornello','pizza_restaurant',4.0,3900,'INEXPENSIVE',true,[.0185,-.0168],{kids:true,kidsMenu:true,lunch:true,veg:true,outdoor:true},
+      ['Neapolitanischer Teig, solide und günstig.','Laut, aber Kinder lieben es.','Mittagspizza in 15 Minuten.']],
+    ['Restaurant Silberlöffel','restaurant',4.8,620,'VERY_EXPENSIVE',false,[-.0208,-.0181],{reservable:true,veg:true},
+      ['Degustationsmenü mit tollen Weinbegleitungen.','Perfekter Abend zu zweit, aufmerksamer Service.','Unbedingt reservieren.']],
+    ['Konditorei Zuckerl','confectionery',4.5,1310,'MODERATE',true,[.0041,-.0063],{dessert:true,kids:true,breakfast:true},
+      ['Sachertorte besser als im Hotel.','Altmodisch schön, ruhig am Nachmittag.','Kinder bekommen ein kleines Keks dazu.']]
+  ];
+  const days = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+  const who = ['Beispielgast A','Beispielgast B','Beispielgast C'], when = ['vor 2 Wochen','vor 1 Monat','vor 3 Monaten'];
+  return raw.map(([name, type, rating, count, priceLevel, openNow, [dy, dx], attrs, revs], i) => ({
+    id: 'demo' + i, name, primaryType: type, types: [type], rating, count, priceLevel, openNow,
+    lat: c.lat + dy, lng: c.lng + dx, address: 'Beispielgasse ' + (i + 3) + ', 1010 Wien',
+    hours: days.map((d, j) => `${d}: ${j === 6 && !openNow ? 'Geschlossen' : '08:00–22:00'}`),
+    photos: [], ...attrs,
+    reviews: revs.map((text, j) => ({text, by: who[j], when: when[j], rating: j === 1 ? 4 : 5}))
+  }));
+}
+
+/* ---------- Start ---------- */
+drawChips();
+const key = store.get('key', '');
+if (key) {
+  st.demo = false;
+  window.__ffInit = () => search();
+  const s = document.createElement('script');
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&language=de&region=AT&callback=__ffInit`;
+  s.async = true;
+  s.onerror = () => { st.demo = true; search(); $('loc').textContent = 'Google konnte nicht geladen werden, zeige Beispieldaten.'; };
+  window.gm_authFailure = () => { $('top').innerHTML = '<div class="empty">Google hat den Schlüssel abgelehnt. In den Einstellungen prüfen.</div>'; };
+  document.head.appendChild(s);
+} else {
+  search();
+}
+}
+</script>
+</body>
+</html>
