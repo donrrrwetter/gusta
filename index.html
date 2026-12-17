@@ -331,7 +331,7 @@ const openTxt = (p, long) => p.openNow === true ? `<span class="on">Offen${long 
 const favBtn = p => `<button class="fav" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}">${heart(!!st.favs[p.id])}</button>`;
 
 function render() {
-  $('usage').textContent = st.demo ? '' : `Diesen Monat: ${usage().n} Google-Suchen`;
+  $('usage').textContent = st.demo ? '' : `Heute: ${today().s} von ${LIMIT.s} Google-Suchen, ${today().p} von ${LIMIT.p} Fotos (danach Pause bis morgen, damit es gratis bleibt).`;
   $('demoBox').innerHTML = st.demo
     ? `<div class="demo"><b>Beispieldaten</b> zum Ausprobieren · <button id="toSet">Google-Schlüssel eintragen</button></div>` : '';
   $('aiBar').innerHTML = st.ai ? `<div class="aibar"><p>${esc(st.ai.summary || 'KI-Auswahl')}${st.ai.note ? ' ' + esc(st.ai.note) : ''}</p><button id="aiReset">Zurücksetzen</button></div>` : '';
@@ -438,7 +438,7 @@ function openSettings() {
       <li>Auf console.cloud.google.com ein Projekt anlegen und ein Rechnungskonto verbinden (Google verlangt das, auch für die Gratis-Kontingente).</li>
       <li>„Maps JavaScript API“ und „Places API (New)“ aktivieren.</li>
       <li>Unter „Anmeldedaten“ einen API-Schlüssel erstellen und auf die Adresse dieser Seite (HTTP-Referrer) und diese zwei APIs beschränken.</li>
-      <li>Unter „Kontingente“ ein Tageslimit setzen, z. B. 30 Anfragen pro Tag, damit es gratis bleibt.</li>
+      <li>Die App bremst sich selbst: höchstens 30 Suchen und 30 Fotos pro Tag.</li>
     </ol>
   </form>`;
   $('dlg').showModal();
@@ -452,6 +452,15 @@ function usage() {
   return u.m === m ? u : {m, n: 0};
 }
 function bump() { const u = usage(); u.n++; store.set('usage', u); }
+// Tagesbremse: Google verrechnet ab einer Gratismenge pro Monat. 30 Suchen und 30 Fotos am Tag bleiben darunter.
+const LIMIT = {s: 30, p: 30};
+function today() {
+  const d = new Date().toISOString().slice(0, 10);
+  const t = store.get('today', {d, s: 0, p: 0});
+  return t.d === d ? t : {d, s: 0, p: 0};
+}
+function take(kind) { const t = today(); if (t[kind] >= LIMIT[kind]) return false; t[kind]++; store.set('today', t); return true; }
+const CACHE_MS = 15 * 60 * 1000;
 
 /* ---------- Standort ---------- */
 $('locBtn').addEventListener('click', () => { $('locMsg').textContent = ''; $('locDlg').showModal(); });
@@ -468,6 +477,7 @@ $('whereF').addEventListener('submit', async e => {
   const q = $('where').value.trim(); if (!q) return;
   if (st.demo) { $('locMsg').textContent = 'Ortssuche geht erst mit Google-Schlüssel.'; return; }
   try {
+    if (!take('s')) { $('locMsg').textContent = `Tageslimit von ${LIMIT.s} Google-Suchen erreicht. Morgen geht es wieder.`; return; }
     const {Place} = await google.maps.importLibrary('places');
     bump();
     const {places} = await Place.searchByText({textQuery: q, fields: ['displayName','location'], locationBias: {lat: 48.2085, lng: 16.3721}, maxResultCount: 1, language: 'de', region: 'at'});
@@ -483,6 +493,17 @@ $('whereF').addEventListener('submit', async e => {
 async function search() {
   if (st.demo) { st.results = demoData(); render(); summarize(); return; }
   if (st.occ === 'fav') { render(); return; }
+  const o0 = OCC.find(x => x.id === st.occ) || OCC[0];
+  const ck = [st.center.lat.toFixed(4), st.center.lng.toFixed(4), st.dist, (o0.g || []).join(',')].join('|');
+  const c = store.get('cache', null);
+  if (c && c.k === ck && Date.now() - c.t < CACHE_MS) { st.results = c.r; st.raw = c.raw; render(); summarize(); return; }
+  if (!take('s')) {
+    st.results = c?.r || [];
+    const msg = `<div class="demo"><b>Tageslimit erreicht:</b> heute schon ${LIMIT.s} Google-Suchen. Damit es gratis bleibt, sucht die App erst morgen wieder.${st.results.length ? ' Du siehst die letzten Ergebnisse.' : ''}</div>`;
+    if (st.results.length) { render(); $('top').insertAdjacentHTML('afterbegin', msg); }
+    else { $('top').innerHTML = msg; $('list').innerHTML = ''; $('altH').hidden = true; }
+    return;
+  }
   st.loading = true; render();
   try {
     const {Place, SearchNearbyRankPreference} = await google.maps.importLibrary('places');
@@ -510,11 +531,12 @@ async function search() {
         openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
         outdoor: pl.hasOutdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.isReservable,
         kids: pl.isGoodForChildren, kidsMenu: pl.hasMenuForChildren, breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
-        _photos: pl.photos || [], photos: (pl.photos || []).slice(0, 1).map(photoObj),
+        _photos: pl.photos || [], photos: out.length < 8 ? (pl.photos || []).slice(0, 1).map(photoObj).filter(Boolean) : [],
         reviews: (pl.reviews || []).map(r => ({text: r.text, rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
       });
     }
     st.results = out;
+    store.set('cache', {k: ck, t: Date.now(), raw: st.raw, r: out.map(({_photos, ...x}) => x)});
   } catch (err) {
     st.results = []; st.loading = false;
     $('top').innerHTML = `<div class="empty">Google-Anfrage fehlgeschlagen: ${esc(err.message)}<br>Schlüssel und freigeschaltete APIs prüfen.</div>`;
@@ -523,11 +545,12 @@ async function search() {
   st.loading = false; render(); summarize();
 }
 function photoObj(ph) {
+  if (!take('p')) return null;
   const a = ph.authorAttributions?.[0];
   return {url: ph.getURI({maxWidth: 900}), by: a?.displayName, byUri: a?.uri};
 }
 // Weitere Fotos erst beim Öffnen laden: jedes Foto ist eine eigene (abgerechnete) Anfrage.
-async function loadMorePhotos(p) { if (p._photos?.length > (p.photos?.length || 0)) p.photos = p._photos.slice(0, 6).map(photoObj); }
+async function loadMorePhotos(p) { if (p._photos?.length > (p.photos?.length || 0)) p.photos = [...p.photos, ...p._photos.slice(p.photos?.length || 0, 4).map(photoObj).filter(Boolean)]; }
 
 /* ---------- KI (Claude) ---------- */
 let sample = null, dict = null, listening = false, summarizing = false;
