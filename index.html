@@ -338,7 +338,7 @@ function render() {
   if (st.loading) { $('top').innerHTML = '<div class="spin"></div>'; $('list').innerHTML = ''; $('altH').hidden = true; return; }
   const r = filtered();
   if (!r.length) {
-    $('top').innerHTML = `<div class="empty">${st.occ === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Lokal auf das Herz.' : 'Nichts gefunden. Nimm einen Filter weg oder such weiter weg (Mehr Filter).'}</div>`;
+    $('top').innerHTML = `<div class="empty">${st.occ === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Lokal auf das Herz.' : (st.raw === 0 ? 'Google hat in dieser Entfernung nichts gefunden. Unter „Filter“ die Entfernung erhöhen.' : `Google hat ${st.raw ?? 0} Lokale geliefert, aber keines passt zu den Filtern. Nimm einen Filter weg oder wähle „Alles“.`)}</div>`;
     $('list').innerHTML = ''; $('altH').hidden = true; return;
   }
   const [t, ...rest] = r;
@@ -497,12 +497,15 @@ async function search() {
       language: 'de', region: 'at'
     });
     const out = [];
+    const norm = v => String(v ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+    st.raw = places.length;
     for (const pl of places) {
-      if (pl.businessStatus && pl.businessStatus !== 'OPERATIONAL') continue;
+      const bs = norm(pl.businessStatus);
+      if (bs && bs !== 'OPERATIONAL') continue;
       let openNow; try { openNow = await pl.isOpen(); } catch {}
       out.push({
         id: pl.id, name: pl.displayName, lat: pl.location.lat(), lng: pl.location.lng(),
-        rating: pl.rating, count: pl.userRatingCount, priceLevel: pl.priceLevel || null,
+        rating: pl.rating, count: pl.userRatingCount, priceLevel: norm(pl.priceLevel) || null,
         primaryType: pl.primaryType, types: pl.types, address: pl.formattedAddress, googleMapsURI: pl.googleMapsURI,
         openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
         outdoor: pl.hasOutdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.isReservable,
