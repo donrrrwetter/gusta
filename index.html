@@ -40,9 +40,9 @@ a{color:inherit}
 .hero{background:var(--red);color:#fff;padding:6px 16px 60px}
 .hero h1{margin:0;font-size:42px;line-height:1;font-weight:800}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-44px 16px 0}
-.tile{height:104px;border-radius:0;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;box-shadow:0 1px 0 var(--line);padding:4px}
+.tile{height:104px;border-radius:0;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;box-shadow:none;padding:4px}
 .tile.wide{grid-column:1/-1;height:58px;flex-direction:row;gap:10px;background:#171412;color:#fff}
-.ask{margin:14px 16px 0;height:54px;border-radius:0;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;box-shadow:0 1px 0 var(--line)}
+.ask{margin:14px 16px 0;height:54px;border-radius:0;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;box-shadow:none}
 .ask input{flex:1;border:0;outline:0;background:none;font-size:16px;height:100%}
 .ask button{width:42px;height:42px;border-radius:0;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
 .sec{margin:22px 16px 8px;font:700 18px 'Schibsted Grotesk',sans-serif}
@@ -55,7 +55,7 @@ a{color:inherit}
 .chip b{background:var(--red);color:#fff;border-radius:0;padding:0 7px;font-size:12px}
 .stack{position:relative;margin:0 16px}
 .stack::before{content:'';position:absolute;left:14px;right:14px;top:10px;bottom:-10px;border-radius:0;background:light-dark(#e2dcd3,#2c2824)}
-.card{position:relative;border-radius:0;overflow:hidden;background:var(--card);box-shadow:0 10px 24px #0000001f;cursor:pointer}
+.card{position:relative;border-radius:0;overflow:hidden;background:var(--card);box-shadow:none;cursor:pointer}
 .ph{position:relative;aspect-ratio:1/0.92;background:#2f4037}
 .ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .badge{position:absolute;top:14px;padding:6px 12px;border-radius:0;font-weight:700;font-size:13px}
@@ -72,7 +72,7 @@ a{color:inherit}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:13px;padding:4px 10px;border-radius:0;background:var(--soft)}
 .acts{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 16px 8px}
-.round{width:60px;height:60px;border-radius:0;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 6px #0000001a}
+.round{width:60px;height:60px;border-radius:0;border:0;background:var(--card);display:grid;place-items:center;box-shadow:none}
 .round.fav{color:var(--red)}
 .round.onph{position:absolute;right:14px;bottom:14px;width:50px;height:50px}
 .card{touch-action:pan-y}
@@ -136,24 +136,29 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .bar .t{font-size:22px}
 .score b{font-size:30px}
 .li .r{font-size:28px}.li .n{font-size:19px;line-height:1.05}
-.tile{font-size:15px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.tile.wide{border-color:#171412;box-shadow:4px 4px 0 #0005;font-size:17px}
-.ask{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.tile{font-size:15px;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.tile.wide{border-color:#171412;box-shadow:none;font-size:17px}
+.ask{border:2px solid var(--ink);box-shadow:none}
 .pill,.ico,.chip{border:2px solid var(--ink)}
 .top.red .pill,.top.red .ico{border-color:#fff;background:transparent}
 .stack::before{display:none}
-.card{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.card{border:2px solid var(--ink);box-shadow:none}
 .tags span{background:var(--card);border:1.5px solid var(--ink)}
 .round{border:2px solid var(--ink);box-shadow:none}
 .round.onph{border:0}
 .go{border:2px solid var(--ink);font-size:21px}
-.list{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.list{border:2px solid var(--ink);box-shadow:none}
 .opt{border:2px solid var(--ink)}
 .field input{border:2px solid var(--ink)}
 .btn{border:2px solid var(--ink)}
 .btn.red{border-color:var(--ink)}
 .wide{font-size:20px;border:2px solid var(--ink)}
 .empty .go{font-size:18px}
+.tile{justify-content:flex-start;padding-top:16px;gap:4px;height:112px;white-space:nowrap}
+.ask .mic{background:none;color:var(--ink);border:0}
+.ask .mic.rec{background:var(--ink);color:var(--bg)}
+.anyb{display:block;width:calc(100% - 32px);margin:12px 16px 0;height:52px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:400 18px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}
+.sec{font-size:22px;margin-top:26px}
 </style>
 </head>
 <body>
@@ -204,17 +209,17 @@ const LIVE = !!WORKER && location.protocol === 'https:' && location.hostname.end
 const ASIAN = ['asian_restaurant','chinese_restaurant','vietnamese_restaurant','thai_restaurant','japanese_restaurant','sushi_restaurant','indian_restaurant','korean_restaurant'];
 const LUST = [
   {id:'schnitzel', label:'Schnitzel', text:'Schnitzel', m:p => /schnitzel|gasthaus|gasthof|wirt|beisl/i.test(p.name + ' ' + (p.reviews || []).map(r => r.text).join(' ')) || p.primaryType === 'austrian_restaurant',
-    icon:'<ellipse cx="24" cy="26" rx="19" ry="13" fill="#c9852a"/><path d="M10 24c8-6 20-8 28-3" stroke="#e3a547" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 12a9 9 0 0 1 8 12l-8-4z" fill="#f4d23c"/>'},
-  {id:'kaffee', label:'Kaffee & Kuchen', types:['cafe','coffee_shop','bakery','confectionery','dessert_shop'], m:p => /cafe|coffee|bakery|confection|dessert/.test(p.primaryType || '') || p.dessert === true,
-    icon:'<path d="M9 18h24v10a12 12 0 0 1-24 0z" fill="currentColor"/><path d="M33 21h3a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 6c-2 3 2 5 0 8M24 6c-2 3 2 5 0 8" stroke="#d9412b" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="28" rx="20" ry="9"/><path d="M9 27c2-6 9-10 17-9 7 1 12 4 12 8-1 4-9 6-17 5-6-1-11-2-12-4z"/><path d="M15 23l2 2M21 20l1 3M28 20l-1 3M33 23l-2 2"/><path d="M36 14a7 7 0 0 1 2 9l-6-3z"/></g>'},
+  {id:'kaffee', label:'Kaffee', types:['cafe','coffee_shop','bakery','confectionery','dessert_shop'], m:p => /cafe|coffee|bakery|confection|dessert/.test(p.primaryType || '') || p.dessert === true,
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h26v8a13 13 0 0 1-26 0z"/><path d="M34 23h3a5 5 0 0 1 0 10h-4"/><path d="M6 42h30"/><path d="M16 6c-2 3 2 5 0 9M24 6c-2 3 2 5 0 9"/></g>'},
   {id:'fruehstueck', label:'Frühstück', types:['breakfast_restaurant','brunch_restaurant','cafe','bakery'], m:p => p.breakfast === true || /breakfast|brunch|bakery/.test(p.primaryType || ''),
-    icon:'<circle cx="24" cy="24" r="17" fill="#fff" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="8" fill="#f4c430"/>'},
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7c8 0 16 4 16 11 0 5 4 8 2 14-2 7-11 10-19 9-9-1-17-6-17-14 0-6 4-8 4-12C10 10 17 7 24 7z"/><circle cx="23" cy="25" r="7"/></g>'},
   {id:'pizza', label:'Pizza', types:['pizza_restaurant','italian_restaurant'], m:p => /pizza|italian/.test(p.primaryType || ''),
-    icon:'<path d="M24 6L42 38H6z" fill="#f0c46a"/><path d="M8 34h32l2 4H6z" fill="#c9852a"/><circle cx="22" cy="22" r="3.5" fill="#d9412b"/><circle cx="28" cy="30" r="3.5" fill="#d9412b"/><circle cx="17" cy="31" r="3" fill="#d9412b"/>'},
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5L43 38H5z"/><path d="M7 34c11 4 23 4 34 0"/><circle cx="22" cy="20" r="3"/><circle cx="28" cy="28" r="3"/><circle cx="17" cy="29" r="2.5"/></g>'},
   {id:'asia', label:'Asiatisch', types:ASIAN, m:p => ASIAN.includes(p.primaryType),
-    icon:'<path d="M6 22h36a18 18 0 0 1-36 0z" fill="#d9412b"/><path d="M30 6L18 20M36 8L22 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'},
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24h38a19 19 0 0 1-38 0z"/><path d="M17 42h14"/><path d="M28 5L18 22M37 7L24 22"/></g>'},
   {id:'bar', label:'Bier & Wein', types:['bar','wine_bar','pub'], m:p => /bar|pub/.test(p.primaryType || ''),
-    icon:'<path d="M14 6h20l-2 14a8 8 0 0 1-16 0z" fill="#8c2a3c"/><path d="M24 28v10M16 40h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'}
+    icon:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h14l-1 10a6 6 0 0 1-12 0z"/><path d="M15 24v14M10 38h10"/><path d="M28 14h12v26H28z"/><path d="M40 19h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3"/><path d="M28 19h12"/></g>'}
 ];
 const ANY = {id:'any', label:'Was jetzt offen hat', types:['restaurant','cafe','bakery','coffee_shop'], m:() => true};
 
@@ -322,7 +327,7 @@ function filtered(feats = st.feats) {
   const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5) - p.d * 0.08;
   return r.sort((a, b) => score(b) - score(a));
 }
-const findPlace = id => st.results.find(p => p.id === id) || st.favs[id];
+const findPlace = id => st.results.find(p => p.id === id) || (st.pop || []).find(p => p.id === id) || st.favs[id];
 /* ---------- Beispieldaten (erfunden) ---------- */
 function demoData() {
   const c = st.center;
@@ -378,13 +383,21 @@ function render() {
   $('loc').textContent = st.place;
   const a = $('app');
   if (st.view === 'start') {
+    // Beliebt in der Nähe: nur aus schon geladenen Ergebnissen, kostet keine Suche
+    const c = LIVE ? store.get('cache', null) : {r: demoData()};
+    const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5);
+    st.pop = st.center && c?.r?.length ? c.r.map(p => ({...p, d: km(st.center, p)})).filter(p => p.d < 25).sort((x, y) => score(y) - score(x)).slice(0, 3) : [];
+    const mic = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
     a.innerHTML = `<section class="hero"><h1 class="h">Worauf hast<br>du Lust?</h1></section>
-      <div class="tiles">${LUST.map(l => `<button class="tile" data-lust="${l.id}"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg>${esc(l.label)}</button>`).join('')}
-        <button class="tile wide" data-lust="any"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Egal – zeig mir, was jetzt offen hat</button></div>
-      <form class="ask" id="askF"><input id="ask" placeholder="Oder schreib, worauf du Lust hast …" aria-label="Wunsch eingeben" enterkeyhint="search" autocomplete="off"><button aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
+      <div class="tiles">${LUST.map(l => `<button class="tile" data-lust="${l.id}"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg>${esc(l.label)}</button>`).join('')}</div>
+      <form class="ask" id="askF"><input id="ask" placeholder="Oder sag, worauf du Lust hast …" aria-label="Wunsch eingeben" enterkeyhint="search" autocomplete="off">
+        ${mic ? '<button type="button" class="mic" id="micBtn" aria-label="Wunsch sprechen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}
+        <button aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
+      <button class="anyb" data-lust="any">Egal – zeig mir, was jetzt offen hat</button>
       ${LIVE ? '' : '<p class="demo"><b>Beispieldaten</b> zum Ausprobieren. Echte Lokale gibt es auf der veröffentlichten Seite.</p>'}
-      ${Object.keys(st.favs).length ? `<h2 class="sec">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
-      <p class="note">Tipp: Auf der iPhone-Tastatur kannst du mit dem Mikrofon auch einfach sprechen.</p>`;
+      ${st.pop.length ? `<h2 class="sec h">In deiner Nähe beliebt</h2><div class="list">${st.pop.map(p => row(p, true)).join('')}</div>` : ''}
+      ${Object.keys(st.favs).length ? `<h2 class="sec h">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
+      <div style="height:28px"></div>`;
     return;
   }
   const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>`;
@@ -522,6 +535,18 @@ document.addEventListener('click', e => {
   const pr = t.closest('[data-p]'); if (pr) { const v = pr.dataset.p; st.prices = st.prices.includes(v) ? st.prices.filter(x => x !== v) : [...st.prices, v]; st.idx = 0; save(); drawFilters(); render(); return; }
   const li = t.closest('[data-i]'); if (li) { st.idx = +li.dataset.i; st.view = 'pick'; render(); window.scrollTo(0, 0); return; }
   const c = t.closest('[data-id]'); if (c && !t.closest('a')) { const p = findPlace(c.dataset.id); if (p) openDetail(p); }
+});
+// Sprechen statt tippen (Safari und Chrome können das)
+let rec = null;
+document.addEventListener('click', e => {
+  const m = e.target.closest('#micBtn'); if (!m) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'de-AT'; rec.interimResults = true;
+  m.classList.add('rec'); $('ask').placeholder = 'Ich höre zu …';
+  rec.onresult = ev => { $('ask').value = [...ev.results].map(r => r[0].transcript).join(''); if (ev.results[ev.results.length - 1].isFinal) { rec.stop(); const q = $('ask').value.trim(); if (q) go(null, q); } };
+  rec.onend = rec.onerror = () => { rec = null; const b = $('micBtn'); if (b) b.classList.remove('rec'); if ($('ask')) $('ask').placeholder = 'Oder sag, worauf du Lust hast …'; };
+  rec.start();
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'askF') { e.preventDefault(); const q = $('ask').value.trim(); if (q) { $('ask').blur(); go(null, q); } }
