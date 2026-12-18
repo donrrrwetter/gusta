@@ -158,10 +158,9 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .ask .mic.rec{background:var(--ink);color:var(--bg)}
 .anyb{display:block;width:calc(100% - 32px);margin:12px 16px 0;height:52px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:400 18px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}
 .sec{font-size:22px;margin-top:26px}
-.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 16px}
-.sw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink)}
-.sw i{display:grid;place-items:center;width:100%;height:48px;border:2px solid var(--ink);color:#fff}
-.sw[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 16px}
+.sw{aspect-ratio:1;width:100%;max-width:40px;border:2px solid var(--ink);border-radius:50%;padding:0;justify-self:center}
+.sw[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -243,12 +242,20 @@ const TYPE_DE = {restaurant:'Restaurant',cafe:'Café',coffee_shop:'Kaffeehaus',b
 const THEMES = [
   ['paradeiser', 'Paradeiser', '#d9412b', null],
   ['kuerbis', 'Kürbis', '#d9561c', 'linear-gradient(170deg,#e2402b,#f29a2e)'],
-  ['marille', 'Marille', '#d9573b', 'linear-gradient(170deg,#f08a5d,#d9413b)'],
+  ['marille', 'Marille', '#d9573b', 'linear-gradient(170deg,#f2945f,#d9413b)'],
+  ['safran', 'Safran', '#a86f00', 'linear-gradient(170deg,#d99a12,#a35a00)'],
+  ['zimt', 'Zimt', '#8f5126', null],
+  ['espresso', 'Espresso', '#4a2f24', 'linear-gradient(170deg,#6b4433,#2b1b15)'],
   ['himbeere', 'Himbeere', '#c42a5c', 'linear-gradient(170deg,#e0456b,#8e1f5c)'],
-  ['heidelbeere', 'Heidelbeere', '#3b3f9e', null],
-  ['pistazie', 'Pistazie', '#55722a', null],
-  ['aubergine', 'Aubergine', '#5b2a4d', null],
-  ['espresso', 'Espresso', '#4a2f24', 'linear-gradient(170deg,#6b4433,#2b1b15)']
+  ['roteruebe', 'Rote Rübe', '#8c1d40', null],
+  ['feige', 'Feige', '#7a3b5e', 'linear-gradient(170deg,#9c4f74,#3c1f3d)'],
+  ['pflaume', 'Pflaume', '#4f2a5e', null],
+  ['heidelbeere', 'Heidelbeere', '#33409e', 'linear-gradient(170deg,#4a5fc9,#2b2f7a)'],
+  ['minze', 'Minze', '#17806a', 'linear-gradient(170deg,#2a9d82,#0f5e63)'],
+  ['basilikum', 'Basilikum', '#2e6b3a', null],
+  ['matcha', 'Matcha', '#4d7a2a', 'linear-gradient(170deg,#7da34a,#2e6b3a)'],
+  ['olive', 'Olive', '#5c5a22', null],
+  ['lakritz', 'Lakritz', '#1c1b1a', null]
 ];
 function applyTheme(id) {
   const t = THEMES.find(x => x[0] === id) || THEMES[0], r = document.documentElement.style;
@@ -417,8 +424,8 @@ function render() {
       ${LIVE ? '' : '<p class="demo"><b>Beispieldaten</b> zum Ausprobieren. Echte Lokale gibt es auf der veröffentlichten Seite.</p>'}
       ${st.pop.length ? `<h2 class="sec h">In deiner Nähe beliebt</h2><div class="list">${st.pop.map(p => row(p, true)).join('')}</div>` : ''}
       ${Object.keys(st.favs).length ? `<h2 class="sec h">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
-      <h2 class="sec h">Deine Farbe</h2>
-      <div class="swatches">${THEMES.map(([id, name, c, g]) => `<button class="sw" data-theme-id="${id}" aria-pressed="${st.theme === id}"><i style="background:${g || c}">${st.theme === id ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</i>${esc(name)}</button>`).join('')}</div>
+      <h2 class="sec h">Deine Farbe <span style="color:var(--red)">· ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1])}</span></h2>
+      <div class="swatches">${THEMES.map(([id, name, c, g]) => `<button class="sw" data-theme-id="${id}" aria-pressed="${st.theme === id}" aria-label="${esc(name)}" title="${esc(name)}" style="background:${g || c}"></button>`).join('')}</div>
       <div style="height:32px"></div>`;
     document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px');
     return;
