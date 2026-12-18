@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>gusta</title>
 <meta name="claude:search" content="gusta hilft, schnell ein Restaurant oder Café in der Nähe zu finden. Man tippt an, worauf man Lust hat, bekommt das beste passende Lokal groß mit Foto, Bewertung und Fahrzeit und kann weiterblättern oder alle als Liste sehen. Rot-weißes, klares Design mit Schüssel-Logo.">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#d9412b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="gusta">
@@ -14,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--red:#d9412b;--red2:#b8321f;--ink:light-dark(#171412,#f4f1ec);--mute:light-dark(#655e57,#b3aba3);--bg:light-dark(#f3f0eb,#151311);--card:light-dark(#fff,#211e1b);--line:light-dark(#e7e2db,#34302b);--ok:light-dark(#1f7a44,#6fd39a);--soft:light-dark(#f3f0eb,#2a2622)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--red:#d9412b;--red2:#b8321f;--ink:light-dark(#171412,#f4f1ec);--mute:light-dark(#655e57,#b3aba3);--bg:light-dark(#f3f0eb,#151311);--card:light-dark(#fff,#211e1b);--line:light-dark(#e7e2db,#34302b);--ok:light-dark(#1f7a44,#6fd39a);--soft:light-dark(#f3f0eb,#2a2622)}
+
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -27,7 +28,7 @@ a{color:inherit}
 .wrap{max-width:560px;margin:0 auto}
 /* Kopf */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top.red{background:var(--red);color:#fff}
+.top.red{background:var(--grad,var(--red)) 0 0/100% 480px no-repeat,var(--red);color:#fff}
 .logo{display:flex;align-items:flex-end;font:800 28px/1 'Schibsted Grotesk',system-ui,sans-serif;letter-spacing:-1px;border:0;background:none;padding:0}
 .logo svg{margin:0 1px 1px;color:var(--red)}
 .top.red .logo svg{color:#fff}
@@ -37,7 +38,7 @@ a{color:inherit}
 .ico{width:44px;height:44px;border-radius:0;border:0;background:var(--card);display:grid;place-items:center;flex:none}
 .top.red .ico{background:var(--red2);color:#fff}
 /* Start */
-.hero{background:var(--red);color:#fff;padding:6px 16px 60px}
+.hero{background:var(--grad,var(--red)) 0 calc(-1*var(--toph,62px))/100% 480px no-repeat,var(--red);color:#fff;padding:6px 16px 60px}
 .hero h1{margin:0;font-size:42px;line-height:1;font-weight:800}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-44px 16px 0}
 .tile{height:104px;border-radius:0;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;box-shadow:none;padding:4px}
@@ -103,8 +104,6 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{height:42px;padding:0 15px;border-radius:0;border:1.5px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .opt[aria-pressed=true]{background:#171412;border-color:#171412;color:#fff}
-:root[data-theme=dark] .opt[aria-pressed=true]{background:#f4f1ec;color:#171412}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .opt[aria-pressed=true]{background:#f4f1ec;border-color:#f4f1ec;color:#171412}}
 .wide{width:100%;margin-top:18px;height:52px;border-radius:0;border:0;background:var(--red);color:#fff;font:700 17px 'Schibsted Grotesk',sans-serif}
 .field{display:flex;gap:8px;margin-top:12px}
 .field input{flex:1;height:50px;border-radius:0;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
@@ -159,6 +158,10 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .ask .mic.rec{background:var(--ink);color:var(--bg)}
 .anyb{display:block;width:calc(100% - 32px);margin:12px 16px 0;height:52px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:400 18px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}
 .sec{font-size:22px;margin-top:26px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 16px}
+.sw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink)}
+.sw i{display:grid;place-items:center;width:100%;height:48px;border:2px solid var(--ink);color:#fff}
+.sw[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -236,11 +239,28 @@ const PRICES = [['INEXPENSIVE','€'],['MODERATE','€€'],['EXPENSIVE','€€
 const PRICE_SIGN = Object.fromEntries(PRICES);
 const TYPE_DE = {restaurant:'Restaurant',cafe:'Café',coffee_shop:'Kaffeehaus',bakery:'Bäckerei',bar:'Bar',wine_bar:'Weinbar',pub:'Pub',vegetarian_restaurant:'Vegetarisch',vegan_restaurant:'Vegan',italian_restaurant:'Italienisch',pizza_restaurant:'Pizza',japanese_restaurant:'Japanisch',sushi_restaurant:'Sushi',thai_restaurant:'Thai',vietnamese_restaurant:'Vietnamesisch',chinese_restaurant:'Chinesisch',korean_restaurant:'Koreanisch',indian_restaurant:'Indisch',asian_restaurant:'Asiatisch',breakfast_restaurant:'Frühstück',brunch_restaurant:'Brunch',austrian_restaurant:'Österreichisch',fast_food_restaurant:'Fast Food',hamburger_restaurant:'Burger',sandwich_shop:'Sandwiches',ice_cream_shop:'Eis',mediterranean_restaurant:'Mediterran',greek_restaurant:'Griechisch',turkish_restaurant:'Türkisch',steak_house:'Steakhaus',seafood_restaurant:'Fisch',mexican_restaurant:'Mexikanisch',french_restaurant:'Französisch',confectionery:'Konditorei',dessert_shop:'Desserts'};
 
+/* Farbwelten, benannt nach Lebensmitteln: [Name, Hauptfarbe, Verlauf oder null] */
+const THEMES = [
+  ['paradeiser', 'Paradeiser', '#d9412b', null],
+  ['kuerbis', 'Kürbis', '#d9561c', 'linear-gradient(170deg,#e2402b,#f29a2e)'],
+  ['marille', 'Marille', '#d9573b', 'linear-gradient(170deg,#f08a5d,#d9413b)'],
+  ['himbeere', 'Himbeere', '#c42a5c', 'linear-gradient(170deg,#e0456b,#8e1f5c)'],
+  ['heidelbeere', 'Heidelbeere', '#3b3f9e', null],
+  ['pistazie', 'Pistazie', '#55722a', null],
+  ['aubergine', 'Aubergine', '#5b2a4d', null],
+  ['espresso', 'Espresso', '#4a2f24', 'linear-gradient(170deg,#6b4433,#2b1b15)']
+];
+function applyTheme(id) {
+  const t = THEMES.find(x => x[0] === id) || THEMES[0], r = document.documentElement.style;
+  r.setProperty('--red', t[2]); r.setProperty('--red2', `color-mix(in srgb, ${t[2]} 80%, #000)`);
+  r.setProperty('--grad', t[3] || `linear-gradient(${t[2]},${t[2]})`);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t[2]);
+}
 const st = {
   view: 'start', lust: null, text: '', idx: 0,
   feats: store.get('feats', ['open']), dist: store.get('dist', 5000), minR: store.get('minR', '0'), prices: store.get('prices', []),
   center: store.get('center', null), place: store.get('place', 'Standort wählen'),
-  favs: store.get('favs', {}), results: [], raw: 0, loading: false, error: ''
+  favs: store.get('favs', {}), theme: store.get('theme', 'paradeiser'), results: [], raw: 0, loading: false, error: ''
 };
 const save = () => { for (const k of ['feats','dist','minR','prices']) store.set(k, st[k]); };
 
@@ -397,7 +417,10 @@ function render() {
       ${LIVE ? '' : '<p class="demo"><b>Beispieldaten</b> zum Ausprobieren. Echte Lokale gibt es auf der veröffentlichten Seite.</p>'}
       ${st.pop.length ? `<h2 class="sec h">In deiner Nähe beliebt</h2><div class="list">${st.pop.map(p => row(p, true)).join('')}</div>` : ''}
       ${Object.keys(st.favs).length ? `<h2 class="sec h">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
-      <div style="height:28px"></div>`;
+      <h2 class="sec h">Deine Farbe</h2>
+      <div class="swatches">${THEMES.map(([id, name, c, g]) => `<button class="sw" data-theme-id="${id}" aria-pressed="${st.theme === id}"><i style="background:${g || c}">${st.theme === id ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</i>${esc(name)}</button>`).join('')}</div>
+      <div style="height:32px"></div>`;
+    document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px');
     return;
   }
   const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>`;
@@ -512,6 +535,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const cl = t.closest('[data-close]'); if (cl) { cl.closest('dialog').close(); return; }
   const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
+  const th = t.closest('[data-theme-id]'); if (th) { st.theme = th.dataset.themeId; store.set('theme', st.theme); applyTheme(st.theme); render(); return; }
   const ls = t.closest('[data-lust]'); if (ls) { go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
   const ac = t.closest('[data-a]');
   if (ac) {
@@ -580,6 +604,7 @@ $('whereF').addEventListener('submit', async e => {
 });
 
 if (!st.center && !LIVE) st.center = {lat: 48.2085, lng: 16.3721}, st.place = 'Wien (Beispiel)';
+applyTheme(st.theme);
 render();
 if (!st.center) setTimeout(() => $('locDlg').showModal(), 300);
 }
