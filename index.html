@@ -2,231 +2,213 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#35524b">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gusta</title>
+<meta name="claude:search" content="gusta hilft, schnell ein Restaurant oder Café in der Nähe zu finden. Man tippt an, worauf man Lust hat, bekommt das beste passende Lokal groß mit Foto, Bewertung und Fahrzeit und kann weiterblättern oder alle als Liste sehen. Rot-weißes, klares Design mit Schüssel-Logo.">
+<meta name="theme-color" content="#d9412b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Essen finden">
-<title>Essen in der Nähe</title>
-<meta name="claude:search" content="Eine mobile Web-App, die Restaurants und Cafés in der Nähe zeigt. Man wählt einen Anlass wie Frühstück, schnelles Mittagessen, Kaffee und Kuchen, Date oder mit Kindern, dazu Filter wie Terrasse, vegetarisch, ruhig zum Arbeiten oder reservierbar. Oben steht groß ein Top-Tipp mit Foto und Stichworten aus den Rezensionen, darunter Alternativen; Favoriten lassen sich mit einem Herz merken. Per Text oder Sprache beschreibt man, worauf man Lust hat, und eine KI setzt die Filter. Ähnlich einer abgespeckten Restaurant-Suche wie in Google Maps.">
+<meta name="apple-mobile-web-app-title" content="gusta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d9412b'/%3E%3Cpath d='M12 30h40c0 14-9 22-20 22s-20-8-20-22z' fill='%23fff'/%3E%3Cpath d='M26 22c-3-3 3-6 0-10M38 22c-3-3 3-6 0-10' stroke='%23fff' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23d9412b'/%3E%3Cpath d='M12 30h40c0 14-9 22-20 22s-20-8-20-22z' fill='%23fff'/%3E%3Cpath d='M26 22c-3-3 3-6 0-10M38 22c-3-3 3-6 0-10' stroke='%23fff' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f7f5f1,#141918);--card:light-dark(#fff,#1d2422);--ink:light-dark(#22302c,#eef2ef);--mute:light-dark(#66736e,#a9b6b1);
---line:light-dark(#e4e1db,#2e3835);--top:#35524b;--acc:#e07a5f;--ok:#4a8c6f;--chip:light-dark(#efece6,#26302d);--tag:light-dark(#fbeee8,#3a2a24);--tagink:light-dark(#9b4a33,#f2b9a6)}
+:root{color-scheme:light dark;--red:#d9412b;--red2:#b8321f;--ink:light-dark(#171412,#f4f1ec);--mute:light-dark(#655e57,#b3aba3);--bg:light-dark(#f3f0eb,#151311);--card:light-dark(#fff,#211e1b);--line:light-dark(#e7e2db,#34302b);--ok:light-dark(#1f7a44,#6fd39a);--soft:light-dark(#f3f0eb,#2a2622)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-[hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.stick{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 1px 0 var(--line)}
-header{background:var(--top);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
-.locbtn{flex:1;display:flex;align-items:center;gap:6px;height:44px;border:0;background:none;color:#fff;font-weight:700;font-size:17px;padding:0 4px;text-align:start}
-.locbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.icon{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;flex:none}
-.icon.ki{background:var(--acc)}
-dialog.half{height:fit-content;max-height:90%;overflow:auto;margin:auto 0 0;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
-dialog.half h2{font-size:22px;margin:0 0 12px}
-dialog.half>*,dialog.half form>*{max-width:600px;margin-inline:auto}
-dialog.half .btn{width:100%;flex:none}
-dialog.half .btn+*,dialog.half .where,dialog.half .askrow,dialog.half textarea{margin-top:10px}
-.where{display:flex;gap:8px}
-.where input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--chip);font-size:16px}
-.where .btn{width:auto;flex:none;padding:0 16px}
-#askDlg textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;resize:none;background:var(--chip);display:block}
-.askrow{display:flex;gap:8px}
-.askrow .btn{flex:1;width:auto}
-.mic{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;flex:none}
-.mic.on{background:var(--acc);color:#fff}
-.small{font-size:14px;color:var(--mute);margin:8px auto}
-.filters{padding:6px 0}
-.row{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none;max-width:760px;margin:auto}
-.row::-webkit-scrollbar{display:none}
-.occ .chip{font-weight:600}
-.chip.filt{display:flex;align-items:center;gap:6px}
-.chip.filt b{background:var(--acc);color:#fff;border-radius:9px;font-size:12px;padding:0 6px;line-height:18px}
-.chip{flex:none;height:38px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);font-size:15px;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip.feat[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-select.chip{appearance:none}
-main{max-width:760px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom))}
-.demo{background:#fbeee8;color:#7d3a26;border-radius:10px;padding:6px 12px;font-size:13px;margin-bottom:10px}
-:root[data-theme=dark] .demo{background:#3a1a10;color:#ffc4b3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .demo{background:#3a1a10;color:#ffc4b3}}
-.demo button{border:0;background:none;color:inherit;text-decoration:underline;padding:0;font-weight:600}
-.aibar{display:flex;gap:10px;align-items:flex-start;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:15px}
-.aibar p{margin:0;flex:1}
-.aibar button{border:0;background:none;color:var(--acc);font-weight:700;min-height:32px;padding:0}
-.card{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative}
-.ph{aspect-ratio:16/9;background:#cfc6bb;position:relative;overflow:hidden}
-.ph img,.ph .fake,.th img,.th .fake{width:100%;height:100%;object-fit:cover;display:block}
-.label{position:absolute;left:12px;top:12px;background:var(--acc);color:#fff;font-weight:800;font-size:14px;padding:5px 11px;border-radius:10px}
-.fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;border:0;background:#0000008c;color:#fff;display:grid;place-items:center;z-index:2}
-.fav[aria-pressed=true]{color:var(--acc);background:#fff}
-.body{padding:12px 14px 14px}
-.hero .btn{margin-top:12px;width:100%;height:46px}
-.hero .name{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 6px}
-.line{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;color:var(--mute)}
-.stars{color:#f5a300;font-weight:700}
-.stars b{color:var(--ink)}
-.on{color:var(--ok);font-weight:700}
-.why{margin:10px 0 0;font-size:16px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.tags span{background:var(--tag);color:var(--tagink);font-size:14px;font-weight:600;padding:3px 10px;border-radius:8px}
-.tags.small span{font-size:13px;padding:2px 8px}
-h2.alt{font-size:18px;margin:20px 0 6px}
-.rowc{display:flex;gap:12px;padding:8px;border-radius:14px;align-items:center;margin-bottom:8px}
-.th{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none;background:#cfc6bb}
-.rowc .info{flex:1}
-.rowc .name{font-size:16px;font-weight:800;line-height:1.2;margin:0 0 2px}
-.rowc .line{font-size:14px}
-.rowc .fav{position:static;flex:none;background:var(--chip);color:var(--mute)}
-.rowc .fav[aria-pressed=true]{color:var(--acc)}
-.empty{text-align:center;color:var(--mute);padding:40px 10px}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.h{font-family:'Schibsted Grotesk',system-ui,sans-serif;letter-spacing:-.02em}
+.wrap{max-width:560px;margin:0 auto}
+/* Kopf */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top.red{background:var(--red);color:#fff}
+.logo{display:flex;align-items:flex-end;font:800 28px/1 'Schibsted Grotesk',system-ui,sans-serif;letter-spacing:-1px;border:0;background:none;padding:0}
+.logo svg{margin:0 1px 1px;color:var(--red)}
+.top.red .logo svg{color:#fff}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--card);display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;max-width:60vw}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top.red .pill{background:var(--red2);color:#fff}
+.ico{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);display:grid;place-items:center;flex:none}
+.top.red .ico{background:var(--red2);color:#fff}
+/* Start */
+.hero{background:var(--red);color:#fff;padding:6px 16px 60px}
+.hero h1{margin:0;font-size:42px;line-height:1;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-44px 16px 0}
+.tile{height:104px;border-radius:18px;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;box-shadow:0 1px 0 var(--line);padding:4px}
+.tile.wide{grid-column:1/-1;height:58px;flex-direction:row;gap:10px;background:#171412;color:#fff}
+.ask{margin:14px 16px 0;height:54px;border-radius:27px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;box-shadow:0 1px 0 var(--line)}
+.ask input{flex:1;border:0;outline:0;background:none;font-size:16px;height:100%}
+.ask button{width:42px;height:42px;border-radius:21px;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.sec{margin:22px 16px 8px;font:700 18px 'Schibsted Grotesk',sans-serif}
+.note{margin:12px 16px;color:var(--mute);font-size:13px;text-align:center}
+.demo{margin:12px 16px 0;padding:8px 12px;border-radius:12px;background:light-dark(#fde7e2,#3a1a12);color:light-dark(#8a2a17,#ffc1b2);font-size:13px}
+/* Ergebnis-Karte */
+.bar{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+.bar .t{flex:1;font:700 20px 'Schibsted Grotesk',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:0;background:var(--card);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;flex:none}
+.chip b{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
+.stack{position:relative;margin:0 16px}
+.stack::before{content:'';position:absolute;left:14px;right:14px;top:10px;bottom:-10px;border-radius:26px;background:light-dark(#e2dcd3,#2c2824)}
+.card{position:relative;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 10px 24px #0000001f;cursor:pointer}
+.ph{position:relative;aspect-ratio:1/0.92;background:#2f4037}
+.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:14px;padding:6px 12px;border-radius:14px;font-weight:700;font-size:13px}
+.badge.l{left:14px;background:var(--red);color:#fff}
+.badge.r{right:14px;background:#171412b8;color:#fff}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px}
+.row1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.name{margin:0;font-size:29px;line-height:1.03;font-weight:800}
+.score{text-align:right;flex:none}
+.score b{display:block;font:800 24px/1 'Schibsted Grotesk',sans-serif;color:var(--red)}
+.score small{font-size:12px;color:var(--mute)}
+.meta{margin:0;font-size:15px;color:var(--mute)}
+.on{color:var(--ok);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--soft)}
+.acts{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 16px 8px}
+.round{width:60px;height:60px;border-radius:30px;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 6px #0000001a}
+.round.fav{color:var(--red)}
+.go{height:60px;padding:0 28px;border-radius:30px;background:var(--red);color:#fff;text-decoration:none;font:700 18px 'Schibsted Grotesk',sans-serif;display:flex;align-items:center;gap:8px}
+.link{display:block;margin:6px auto 20px;border:0;background:none;color:var(--mute);font-weight:600;text-decoration:underline;padding:10px}
+/* Liste */
+.list{margin:0 16px;background:var(--card);border-radius:20px;padding:0 14px}
+.li{display:grid;grid-template-columns:50px minmax(0,1fr) 60px;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left}
+.li:last-child{border-bottom:0}
+.li .r{font:800 25px 'Schibsted Grotesk',sans-serif;color:var(--red)}
+.li .n{font:700 17px/1.2 'Schibsted Grotesk',sans-serif;display:block}
+.li .m{font-size:13px;color:var(--mute)}
+.li .th{width:60px;height:60px;border-radius:30px;overflow:hidden;position:relative;background:var(--soft)}
+.li .th img,.li .th svg{width:100%;height:100%;object-fit:cover;display:block}
+.empty{margin:30px 16px;text-align:center;color:var(--mute)}
+.empty .go{display:inline-flex;margin-top:14px;height:50px;font-size:16px;border:0}
+.spin{width:30px;height:30px;margin:60px auto;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0008}
-.sheet{max-width:760px;margin:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
-.close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:3;background:#000000a0;color:#fff;border:0;width:44px;height:44px;border-radius:22px;font-size:22px}
-.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#cfc6bb}
-.gal>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3}
-.gal img,.gal .fake{width:100%;height:100%;object-fit:cover;display:block}
-.attr{font-size:12px;color:var(--mute);padding:4px 16px 0}
-.attr a{color:inherit}
-.sec{padding:14px 16px 0}
-.sec h2{font-size:26px;line-height:1.1;margin:4px 0 6px}
-.sec h3{font-size:17px;margin:18px 0 6px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.btn{flex:1 1 140px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border:0}
-.btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
-.feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
-.feats span{border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+/* Dialoge */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:100%;height:100%;margin:0 auto}
+dialog::backdrop{background:#0009}
+dialog.sheet{height:fit-content;max-height:88%;margin:auto auto 0;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.x{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2;width:44px;height:44px;border-radius:22px;border:0;background:#171412b8;color:#fff;display:grid;place-items:center}
+dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--ink);margin:-6px -4px 0 0}
+.sheet h2{margin:0 0 14px;font:800 24px 'Schibsted Grotesk',sans-serif}
+.sheet h3{margin:18px 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:42px;padding:0 15px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.opt[aria-pressed=true]{background:#171412;border-color:#171412;color:#fff}
+:root[data-theme=dark] .opt[aria-pressed=true]{background:#f4f1ec;color:#171412}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .opt[aria-pressed=true]{background:#f4f1ec;border-color:#f4f1ec;color:#171412}}
+.wide{width:100%;margin-top:18px;height:52px;border-radius:26px;border:0;background:var(--red);color:#fff;font:700 17px 'Schibsted Grotesk',sans-serif}
+.field{display:flex;gap:8px;margin-top:12px}
+.field input{flex:1;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.field button{height:50px;padding:0 16px;border-radius:14px;border:0;background:#171412;color:#fff;font-weight:600}
+.msg{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+/* Detail */
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:#2f4037}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;width:100%;height:100%;object-fit:cover}
+.det{padding:16px 16px 40px;display:flex;flex-direction:column;gap:10px}
+.det h1{margin:0;font-size:32px;line-height:1.03;font-weight:800}
+.det h3{margin:16px 0 0;font:700 18px 'Schibsted Grotesk',sans-serif}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.btn{height:50px;border-radius:25px;border:0;background:var(--card);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.full{grid-column:1/-1}
 .hours{margin:0;padding:0;list-style:none;font-size:15px}
-.hours li.today{font-weight:700}
+.hours .today{font-weight:700}
 .rev{border-top:1px solid var(--line);padding:12px 0}
-.rev .who{font-weight:600;font-size:15px}
-.rev .when{color:var(--mute);font-size:13px}
-.rev p{margin:6px 0 0;font-size:15px}
-.rev p.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative;cursor:pointer}
-.rev p.clamp::after{content:'mehr lesen';position:absolute;right:0;bottom:0;padding-left:28px;background:linear-gradient(90deg,transparent,var(--bg) 24px);color:var(--acc);font-weight:600}
-.set{padding:calc(60px + env(safe-area-inset-top)) 18px 30px;max-width:560px;margin:auto}
-.set label{display:block;font-weight:600;margin:16px 0 6px}
-.set input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 12px;font-size:16px}
-.set ol{padding-left:20px;font-size:15px}
-.set small{color:var(--mute);display:block;margin-top:6px;font-size:14px}
-.meta{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
+.rev p{margin:4px 0 0;font-size:15px}
+.rev p.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.more{border:0;background:none;padding:2px 0;color:var(--red);font-weight:600;font-size:14px}
+.small{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
-<div class="stick">
-<header>
-  <button class="locbtn" id="locBtn" aria-label="Standort ändern"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="loc">Wien Zentrum</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
-  <button class="icon ki" id="askBtn" hidden aria-label="KI-Suche: sag, worauf du Lust hast"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button class="icon" id="cog" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
-</header>
-<div class="filters">
-  <div class="row occ" id="occ" aria-label="Anlass"></div>
-  <div id="panel" hidden>
-    <div class="row" id="feats" aria-label="Wünsche"></div>
-    <div class="row">
-      <select class="chip" id="minR" aria-label="Mindestbewertung">
-        <option value="0">Jede Bewertung</option><option value="4">ab 4,0 ★</option><option value="4.3">ab 4,3 ★</option><option value="4.5">ab 4,5 ★</option>
-      </select>
-      <select class="chip" id="dist" aria-label="Entfernung">
-        <option value="500">bis 500 m</option><option value="1000">bis 1 km</option><option value="2000">bis 2 km</option><option value="5000">bis 5 km</option>
-      </select>
-      <select class="chip" id="sort" aria-label="Sortierung">
-        <option value="best">Beste zuerst</option><option value="near">Nächste zuerst</option><option value="count">Meiste Rezensionen</option>
-      </select>
-      <span id="prices" style="display:contents"></span>
-    </div>
+<header class="top" id="top">
+  <button class="logo" id="home" aria-label="gusta – zum Start">
+    <span>g</span><svg width="18" height="24" viewBox="0 0 20 26" aria-hidden="true"><path d="M7 7c-1.5-1.6 1.5-3 0-5M12 7c-1.5-1.6 1.5-3 0-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="steam"/><path d="M2 11h16c0 7-3.6 11-8 11s-8-4-8-11z" fill="currentColor" class="bowl"/></svg><span>sta</span>
+  </button>
+  <div style="display:flex;gap:8px">
+    <button class="pill" id="locBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span id="loc">Standort</span></button>
+    <button class="ico" id="favBtn" aria-label="Gemerkte Lokale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
   </div>
-</div>
-</div>
+</header>
+<main class="wrap" id="app"></main>
 
-<main>
-  <div id="demoBox"></div>
-  <div id="aiBar"></div>
-  <div id="top"><div class="spin"></div></div>
-  <h2 class="alt" id="altH" hidden>Alternativen</h2>
-  <div id="list"></div>
-  <p class="meta"><span id="usage"></span><br>Daten, Fotos und Rezensionen von Google Maps. Stichworte fasst die KI aus den Rezensionen zusammen.</p>
-</main>
-
-<dialog id="locDlg" class="half">
-  <h2>Wo suchst du?</h2>
-  <button class="btn" id="me" type="button">Meinen Standort verwenden</button>
-  <form class="where" id="whereF">
-    <input id="where" type="search" placeholder="Anderer Ort, z. B. Naschmarkt" enterkeyhint="search" autocomplete="off" aria-label="Ort">
-    <button class="btn alt" type="submit">Suchen</button>
-  </form>
-  <p class="small" id="locMsg"></p>
-  <button class="btn alt" type="button" data-close>Schließen</button>
+<dialog class="sheet" id="locDlg" aria-labelledby="locH">
+  <button class="x" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="locH">Wo bist du?</h2>
+  <button class="wide" id="me" style="margin-top:0">Meinen Standort verwenden</button>
+  <form class="field" id="whereF"><input id="where" placeholder="Ort oder Adresse" autocomplete="off" aria-label="Ort oder Adresse"><button>Suchen</button></form>
+  <div class="msg" id="locMsg" role="status"></div>
 </dialog>
 
-<dialog id="askDlg" class="half">
-  <form id="askF">
-    <h2><label for="ask">Worauf hast du Lust?</label></h2>
-    <textarea id="ask" rows="3" placeholder="z. B. Gemütliches Café mit gutem Kuchen, nicht zu teuer"></textarea>
-    <div class="askrow">
-      <button type="button" class="mic" id="mic" hidden aria-label="Spracheingabe starten"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-      <button class="btn" type="submit" id="askGo">Mit KI finden</button>
-    </div>
-    <p class="small" id="askHint">Tipp: Das Mikrofon auf der iPhone-Tastatur antippen und einfach sprechen.</p>
-    <button class="btn alt" type="button" data-close>Abbrechen</button>
-  </form>
+<dialog class="sheet" id="filtDlg" aria-labelledby="filtH">
+  <button class="x" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="filtH">Filter</h2>
+  <h3>Was muss passen?</h3><div class="opts" id="fFeats"></div>
+  <h3>Wie weit darf es sein?</h3><div class="opts" id="fDist"></div>
+  <h3>Bewertung</h3><div class="opts" id="fRate"></div>
+  <h3>Preis</h3><div class="opts" id="fPrice"></div>
+  <button class="wide" data-close>Fertig</button>
 </dialog>
 
-<dialog id="dlg"><button class="close" id="x" aria-label="Schließen">×</button><div id="dlgBody"></div></dialog>
-
+<dialog id="dlg" aria-label="Lokal"><div id="dlgBody"></div></dialog>
 <script>
 {
+// Adresse der Zwischenstation (Cloudflare Worker). Leer = Beispieldaten.
+const WORKER = 'https://gusta.pollhammer-georg.workers.dev';
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('ff_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('ff_' + k, JSON.stringify(v)); } catch {} }
+  get(k, d) { try { const v = localStorage.getItem('gu_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('gu_' + k, JSON.stringify(v)); } catch {} }
 };
-const EXP = ['EXPENSIVE','VERY_EXPENSIVE'];
+const LIVE = !!WORKER && location.protocol === 'https:' && location.hostname.endsWith('github.io');
 
-/* Anlässe: welche Google-Typen gesucht werden und was passen muss (Annahmen, leicht änderbar) */
-const OCC = [
-  {id:'all', label:'Alles', g:['restaurant','cafe','coffee_shop','bakery','bar'], m:() => true},
-  {id:'breakfast', label:'Frühstück', g:['breakfast_restaurant','brunch_restaurant','cafe','coffee_shop','bakery'],
-    m:p => p.breakfast === true || /breakfast|brunch|bakery/.test(p.primaryType || '')},
-  {id:'lunch', label:'Schnelles Mittagessen', g:['restaurant','fast_food_restaurant','sandwich_shop','asian_restaurant','vietnamese_restaurant','pizza_restaurant'],
-    m:p => !EXP.includes(p.priceLevel) && p.lunch !== false && !/bar|cafe|coffee|bakery/.test(p.primaryType || ''), sort:'near'},
-  {id:'cake', label:'Kaffee & Kuchen', g:['cafe','coffee_shop','bakery','confectionery','dessert_shop'],
-    m:p => /cafe|coffee|bakery|confection|dessert/.test(p.primaryType || '') || p.dessert === true},
-  {id:'date', label:'Date', g:['restaurant','wine_bar','bar','italian_restaurant','french_restaurant'],
-    m:p => (p.rating || 0) >= 4.3 && p.priceLevel !== 'INEXPENSIVE' && !/fast_food|bakery|coffee/.test(p.primaryType || '')},
-  {id:'kids', label:'Mit Kindern', g:['restaurant','cafe','pizza_restaurant','ice_cream_shop'],
-    m:p => p.kids === true || p.kidsMenu === true},
-  {id:'fav', label:'♥ Favoriten', m:() => true}
+/* Gelüste: was gesucht wird. text = Google-Textsuche, types = Umgebungssuche nach Art */
+const ASIAN = ['asian_restaurant','chinese_restaurant','vietnamese_restaurant','thai_restaurant','japanese_restaurant','sushi_restaurant','indian_restaurant','korean_restaurant'];
+const LUST = [
+  {id:'schnitzel', label:'Schnitzel', text:'Schnitzel', m:p => /schnitzel|gasthaus|gasthof|wirt|beisl/i.test(p.name + ' ' + (p.reviews || []).map(r => r.text).join(' ')) || p.primaryType === 'austrian_restaurant',
+    icon:'<ellipse cx="24" cy="26" rx="19" ry="13" fill="#c9852a"/><path d="M10 24c8-6 20-8 28-3" stroke="#e3a547" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 12a9 9 0 0 1 8 12l-8-4z" fill="#f4d23c"/>'},
+  {id:'kaffee', label:'Kaffee & Kuchen', types:['cafe','coffee_shop','bakery','confectionery','dessert_shop'], m:p => /cafe|coffee|bakery|confection|dessert/.test(p.primaryType || '') || p.dessert === true,
+    icon:'<path d="M9 18h24v10a12 12 0 0 1-24 0z" fill="currentColor"/><path d="M33 21h3a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 6c-2 3 2 5 0 8M24 6c-2 3 2 5 0 8" stroke="#d9412b" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+  {id:'fruehstueck', label:'Frühstück', types:['breakfast_restaurant','brunch_restaurant','cafe','bakery'], m:p => p.breakfast === true || /breakfast|brunch|bakery/.test(p.primaryType || ''),
+    icon:'<circle cx="24" cy="24" r="17" fill="#fff" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="8" fill="#f4c430"/>'},
+  {id:'pizza', label:'Pizza', types:['pizza_restaurant','italian_restaurant'], m:p => /pizza|italian/.test(p.primaryType || ''),
+    icon:'<path d="M24 6L42 38H6z" fill="#f0c46a"/><path d="M8 34h32l2 4H6z" fill="#c9852a"/><circle cx="22" cy="22" r="3.5" fill="#d9412b"/><circle cx="28" cy="30" r="3.5" fill="#d9412b"/><circle cx="17" cy="31" r="3" fill="#d9412b"/>'},
+  {id:'asia', label:'Asiatisch', types:ASIAN, m:p => ASIAN.includes(p.primaryType),
+    icon:'<path d="M6 22h36a18 18 0 0 1-36 0z" fill="#d9412b"/><path d="M30 6L18 20M36 8L22 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'},
+  {id:'bar', label:'Bier & Wein', types:['bar','wine_bar','pub'], m:p => /bar|pub/.test(p.primaryType || ''),
+    icon:'<path d="M14 6h20l-2 14a8 8 0 0 1-16 0z" fill="#8c2a3c"/><path d="M24 28v10M16 40h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'}
 ];
+const ANY = {id:'any', label:'Was jetzt offen hat', types:['restaurant','cafe','bakery','coffee_shop'], m:() => true};
+
 const FEATS = [
   {id:'open', label:'Jetzt offen', m:p => p.openNow === true},
   {id:'terrace', label:'Terrasse', m:p => p.outdoor === true},
   {id:'veg', label:'Vegetarisch', m:p => p.veg === true || /vegan|vegetarian/.test(p.primaryType || '')},
-  {id:'quiet', label:'Ruhig zum Arbeiten', m:p => isQuiet(p)},
+  {id:'kids', label:'Mit Kindern', m:p => p.kids === true || p.kidsMenu === true},
   {id:'reserve', label:'Reservierbar', m:p => p.reservable === true}
 ];
+const DISTS = [[1000,'1 km'],[3000,'3 km'],[5000,'5 km'],[10000,'10 km'],[20000,'20 km']];
+const RATES = [['0','Egal'],['4','ab 4,0'],['4.3','ab 4,3'],['4.5','ab 4,5']];
 const PRICES = [['INEXPENSIVE','€'],['MODERATE','€€'],['EXPENSIVE','€€€'],['VERY_EXPENSIVE','€€€€']];
 const PRICE_SIGN = Object.fromEntries(PRICES);
-const TYPE_DE = {restaurant:'Restaurant',cafe:'Café',coffee_shop:'Kaffeehaus',bakery:'Bäckerei',bar:'Bar',wine_bar:'Weinbar',vegetarian_restaurant:'Vegetarisch',vegan_restaurant:'Vegan',italian_restaurant:'Italienisch',pizza_restaurant:'Pizza',japanese_restaurant:'Japanisch',sushi_restaurant:'Sushi',thai_restaurant:'Thai',vietnamese_restaurant:'Vietnamesisch',chinese_restaurant:'Chinesisch',korean_restaurant:'Koreanisch',indian_restaurant:'Indisch',asian_restaurant:'Asiatisch',breakfast_restaurant:'Frühstück',brunch_restaurant:'Brunch',austrian_restaurant:'Österreichisch',fast_food_restaurant:'Fast Food',hamburger_restaurant:'Burger',sandwich_shop:'Sandwiches',ice_cream_shop:'Eis',mediterranean_restaurant:'Mediterran',greek_restaurant:'Griechisch',turkish_restaurant:'Türkisch',middle_eastern_restaurant:'Orientalisch',steak_house:'Steakhaus',seafood_restaurant:'Fisch',mexican_restaurant:'Mexikanisch',french_restaurant:'Französisch',spanish_restaurant:'Spanisch',pub:'Pub',confectionery:'Konditorei',dessert_shop:'Desserts'};
+const TYPE_DE = {restaurant:'Restaurant',cafe:'Café',coffee_shop:'Kaffeehaus',bakery:'Bäckerei',bar:'Bar',wine_bar:'Weinbar',pub:'Pub',vegetarian_restaurant:'Vegetarisch',vegan_restaurant:'Vegan',italian_restaurant:'Italienisch',pizza_restaurant:'Pizza',japanese_restaurant:'Japanisch',sushi_restaurant:'Sushi',thai_restaurant:'Thai',vietnamese_restaurant:'Vietnamesisch',chinese_restaurant:'Chinesisch',korean_restaurant:'Koreanisch',indian_restaurant:'Indisch',asian_restaurant:'Asiatisch',breakfast_restaurant:'Frühstück',brunch_restaurant:'Brunch',austrian_restaurant:'Österreichisch',fast_food_restaurant:'Fast Food',hamburger_restaurant:'Burger',sandwich_shop:'Sandwiches',ice_cream_shop:'Eis',mediterranean_restaurant:'Mediterran',greek_restaurant:'Griechisch',turkish_restaurant:'Türkisch',steak_house:'Steakhaus',seafood_restaurant:'Fisch',mexican_restaurant:'Mexikanisch',french_restaurant:'Französisch',confectionery:'Konditorei',dessert_shop:'Desserts'};
 
 const st = {
-  occ: store.get('occ', 'all'), feats: store.get('feats2', ['open']), minR: store.get('minR', '0'),
-  dist: store.get('dist', '1000'), sort: store.get('sort', 'best'), prices: store.get('prices', []),
-  center: store.get('center', {lat:48.2085, lng:16.3721}), place: store.get('place', 'Wien Zentrum'),
-  favs: store.get('favs', {}), tags: store.get('tags', {}),
-  results: [], demo: true, loading: false, more: false, ai: null
+  view: 'start', lust: null, text: '', idx: 0,
+  feats: store.get('feats', ['open']), dist: store.get('dist', 5000), minR: store.get('minR', '0'), prices: store.get('prices', []),
+  center: store.get('center', null), place: store.get('place', 'Standort wählen'),
+  favs: store.get('favs', {}), results: [], raw: 0, loading: false, error: ''
 };
-if (!OCC.some(o => o.id === st.occ)) st.occ = 'all';
+const save = () => { for (const k of ['feats','dist','minR','prices']) store.set(k, st[k]); };
 
 /* ---------- Hilfen ---------- */
 function km(a, b) {
@@ -235,460 +217,83 @@ function km(a, b) {
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng/2)**2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+const FAR = 1.5; // ab 1,5 km geschätzte Autofahrzeit (Luftlinie × 1,3, ca. 45 km/h, +2 Min.)
+const way = d => d > FAR ? 'ca. ' + Math.max(2, Math.round(d * 1.3 / 45 * 60 + 2)) + ' Min. mit dem Auto' : Math.max(1, Math.round(d * 1000 / 80)) + ' Min. zu Fuß';
 const fmtDist = d => d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', ',') + ' km';
-// Ab 1,5 km zeigen wir eine geschätzte Autofahrzeit (Luftlinie × 1,3, ca. 45 km/h, +2 Min. Parken).
-const FAR = 1.5;
-const walk = d => d > FAR ? '🚗 ca. ' + Math.max(2, Math.round(d * 1.3 / 45 * 60 + 2)) + ' Min.' : Math.max(1, Math.round(d * 1000 / 80)) + ' Min. zu Fuß';
 const fmtR = r => r ? r.toFixed(1).replace('.', ',') : '–';
 const typeLabel = p => TYPE_DE[p.primaryType] || (p.types || []).map(t => TYPE_DE[t]).find(Boolean) || 'Lokal';
-const mapsUrl = p => p.googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`;
-const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&destination_place_id=${encodeURIComponent(p.id)}&travelmode=${km(st.center, p) > FAR ? 'driving' : 'walking'}`;
-function isQuiet(p) {
-  const t = st.tags[p.id];
-  if (t && typeof t.q === 'boolean') return t.q;
-  return (p.reviews || []).some(r => /ruhig|laptop|arbeiten|wlan|wifi|steckdose/i.test(r.text || ''));
-}
-const heart = on => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.3 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>`;
-
-function fakePhoto(seed, label) {
-  const hues = [18, 150, 35, 170, 10, 95, 28, 190];
-  const h = hues[seed % hues.length];
-  return `<svg class="fake" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Platzhalter für Foto">
-    <rect width="160" height="100" fill="hsl(${h} 30% 72%)"/>
-    <circle cx="${40 + seed*13 % 80}" cy="55" r="34" fill="hsl(${h+20} 35% 62%)"/>
-    <circle cx="${110 - seed*7 % 40}" cy="40" r="22" fill="hsl(${h+40} 45% 80%)"/>
-    <ellipse cx="80" cy="78" rx="46" ry="12" fill="#fff" opacity=".85"/>
-    <ellipse cx="80" cy="74" rx="30" ry="7" fill="hsl(${h} 40% 64%)"/>
-    <text x="8" y="94" font-size="7" fill="#fff" opacity=".8" font-family="sans-serif">${esc(label)}</text></svg>`;
-}
-const seedOf = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0);
-const photoHtml = p => p.photos?.[0]?.url ? `<img src="${esc(p.photos[0].url)}" alt="" loading="lazy">` : fakePhoto(seedOf(p.id), typeLabel(p));
-
-/* ---------- Filter-UI ---------- */
-function drawChips() {
-  const n = st.feats.length + (st.minR !== '0') + st.prices.length + (st.dist !== '1000') + (st.sort !== 'best' && st.sort !== (OCC.find(o => o.id === st.occ)?.sort));
-  $('occ').innerHTML = `<button class="chip filt" id="filtBtn" aria-expanded="${st.more}">Filter${n ? ` <b>${n}</b>` : ''}</button>`
-    + OCC.map(o => `<button class="chip" data-o="${o.id}" aria-pressed="${st.occ === o.id}">${o.label}</button>`).join('');
-  $('feats').innerHTML = FEATS.map(f => `<button class="chip feat" data-f="${f.id}" aria-pressed="${st.feats.includes(f.id)}">${f.label}</button>`).join('');
-  $('panel').hidden = !st.more;
-  $('prices').innerHTML = PRICES.map(([k, s]) => `<button class="chip" data-p="${k}" aria-pressed="${st.prices.includes(k)}">${s}</button>`).join('');
-  $('minR').value = st.minR; $('dist').value = st.dist; $('sort').value = st.sort;
-  $('loc').textContent = st.place;
-}
-function save() { for (const k of ['occ','minR','dist','sort','prices']) store.set(k, st[k]); store.set('feats2', st.feats); }
-
-$('occ').addEventListener('click', e => {
-  if (e.target.closest('#filtBtn')) { st.more = !st.more; drawChips(); return; }
-  const b = e.target.closest('[data-o]'); if (!b) return;
-  const o = OCC.find(x => x.id === b.dataset.o);
-  const refetch = st.occ !== o.id && o.id !== 'fav';
-  st.occ = o.id; st.sort = o.sort || 'best'; st.ai = null; save(); drawChips();
-  refetch ? search() : render();
-});
-$('feats').addEventListener('click', e => {
-  const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
-  st.feats = st.feats.includes(f) ? st.feats.filter(x => x !== f) : [...st.feats, f];
-  save(); drawChips(); render();
-});
-$('prices').addEventListener('click', e => {
-  const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p;
-  st.prices = st.prices.includes(p) ? st.prices.filter(x => x !== p) : [...st.prices, p];
-  save(); drawChips(); render();
-});
-$('minR').addEventListener('change', e => { st.minR = e.target.value; save(); render(); });
-$('sort').addEventListener('change', e => { st.sort = e.target.value; save(); render(); });
-$('dist').addEventListener('change', e => { st.dist = e.target.value; save(); search(); });
-
-/* ---------- Auswahl und Reihenfolge ---------- */
-function pool() {
-  if (st.occ !== 'fav') return st.results;
-  const now = Object.fromEntries(st.results.map(p => [p.id, p]));
-  return Object.values(st.favs).map(f => now[f.id] || f);
-}
-function withFeats(fs) { const keep = st.feats; st.feats = fs; const n = filtered().length; st.feats = keep; return n; }
-function filtered() {
-  const occ = OCC.find(o => o.id === st.occ);
-  let r = pool().map(p => ({...p, d: km(st.center, p)}));
-  if (st.occ !== 'fav') r = r.filter(p => p.d <= +st.dist / 1000 * 1.15 && occ.m(p));
-  for (const f of FEATS) if (st.feats.includes(f.id)) r = r.filter(f.m);
-  if (+st.minR) r = r.filter(p => (p.rating || 0) >= +st.minR);
-  if (st.prices.length) r = r.filter(p => st.prices.includes(p.priceLevel));
-  const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5) - p.d * 0.15;
-  if (st.sort === 'near') r.sort((a, b) => a.d - b.d);
-  else if (st.sort === 'count') r.sort((a, b) => (b.count || 0) - (a.count || 0));
-  else r.sort((a, b) => score(b) - score(a));
-  if (st.ai?.picks?.length) {
-    for (const x of st.ai.picks) if (!r.some(p => p.id === x.id)) { const p = pool().find(y => y.id === x.id); if (p) r.push({...p, d: km(st.center, p)}); }
-    const pos = id => { const i = st.ai.picks.findIndex(x => x.id === id); return i < 0 ? 99 : i; };
-    r.sort((a, b) => pos(a.id) - pos(b.id));
-  }
-  return r;
-}
-
-/* ---------- Darstellung ---------- */
-const tagsHtml = (p, cls = '') => st.tags[p.id]?.t?.length ? `<div class="tags ${cls}">${st.tags[p.id].t.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '';
+const mapsUrl = p => p.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`;
+const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&destination_place_id=${encodeURIComponent(p.id)}&travelmode=${st.center && km(st.center, p) > FAR ? 'driving' : 'walking'}`;
 function until(p) {
   const h = p.hours?.[(new Date().getDay() + 6) % 7] || '';
   const m = h.match(/(\d{1,2}[:.]\d{2})(?:\s*Uhr)?\s*$/);
   return m ? ' bis ' + m[1].replace('.', ':') : '';
 }
-const openTxt = (p, long) => p.openNow === true ? `<span class="on">Offen${long ? esc(until(p)) : ''}</span>` : p.openNow === false ? '<span>Geschlossen</span>' : '';
-const favBtn = p => `<button class="fav" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}">${heart(!!st.favs[p.id])}</button>`;
-
-function render() {
-  $('usage').textContent = st.demo ? '' : `Heute: ${today().s} von ${LIMIT.s} Google-Suchen, ${today().p} von ${LIMIT.p} Fotos (danach Pause bis morgen, damit es gratis bleibt).`;
-  $('demoBox').innerHTML = st.demo
-    ? `<div class="demo"><b>Beispieldaten</b> zum Ausprobieren · <button id="toSet">Google-Schlüssel eintragen</button></div>` : '';
-  $('aiBar').innerHTML = st.ai ? `<div class="aibar"><p>${esc(st.ai.summary || 'KI-Auswahl')}${st.ai.note ? ' ' + esc(st.ai.note) : ''}</p><button id="aiReset">Zurücksetzen</button></div>` : '';
-  if (st.loading) { $('top').innerHTML = '<div class="spin"></div>'; $('list').innerHTML = ''; $('altH').hidden = true; return; }
-  const r = filtered();
-  if (!r.length && st.occ !== 'fav' && st.raw) {
-    const has = f => st.feats.includes(f);
-    const relax = has('open') ? withFeats(st.feats.filter(f => f !== 'open')) : 0;
-    const loose = st.feats.length || +st.minR || st.prices.length;
-    if (relax || loose) {
-      $('top').innerHTML = `<div class="empty">Mit diesen Filtern passt gerade nichts.<br><br>${relax
-        ? `<button class="btn" style="display:inline-flex;width:auto;margin:0 auto;padding:0 22px" data-relax="open">Auch geschlossene zeigen (${relax})</button>`
-        : `<button class="btn" style="display:inline-flex;width:auto;margin:0 auto;padding:0 22px" data-relax="all">Filter zurücksetzen</button>`}</div>`;
-      $('list').innerHTML = ''; $('altH').hidden = true; return;
-    }
-  }
-  if (!r.length) {
-    $('top').innerHTML = `<div class="empty">${st.occ === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Lokal auf das Herz.' : (st.raw === 0 ? 'Google hat in dieser Entfernung nichts gefunden. Unter „Filter“ die Entfernung erhöhen.' : `Google hat ${st.raw ?? 0} Lokale geliefert, aber keines passt zu den Filtern. Nimm einen Filter weg oder wähle „Alles“.`)}</div>`;
-    $('list').innerHTML = ''; $('altH').hidden = true; return;
-  }
-  const [t, ...rest] = r;
-  const why = st.ai?.picks?.find(x => x.id === t.id)?.why;
-  $('top').innerHTML = `<article class="card hero" data-i="${esc(t.id)}" tabindex="0" aria-label="${esc(t.name)} öffnen">
-    <div class="ph">${photoHtml(t)}<span class="label">${st.occ === 'fav' ? 'Favorit' : 'Top-Tipp'}</span>${favBtn(t)}</div>
-    <div class="body">
-      <h2 class="name">${esc(t.name)}</h2>
-      <div class="line"><span class="stars">★ <b>${fmtR(t.rating)}</b></span><span>${(t.count || 0).toLocaleString('de-AT')} Rezensionen</span>${t.priceLevel ? `<span>${PRICE_SIGN[t.priceLevel] || ''}</span>` : ''}</div>
-      <div class="line"><span>${esc(typeLabel(t))}</span><span>${walk(t.d)}</span>${openTxt(t, true)}</div>
-      ${tagsHtml(t)}
-      ${why ? `<p class="why">${esc(why)}</p>` : ''}
-      <a class="btn" href="${esc(routeUrl(t))}" target="_blank" rel="noopener">Hinbringen</a>
-    </div></article>`;
-  $('altH').hidden = !rest.length;
-  $('list').innerHTML = rest.slice(0, 15).map(p => `<article class="card rowc" data-i="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)} öffnen">
-      <div class="th">${photoHtml(p)}</div>
-      <div class="info">
-        <h3 class="name">${esc(p.name)}</h3>
-        <div class="line"><span class="stars">★ <b>${fmtR(p.rating)}</b></span><span>${esc(typeLabel(p))}</span><span>${fmtDist(p.d)}</span>${p.openNow === false ? '<span>Geschlossen</span>' : ''}</div>
-      </div>${favBtn(p)}</article>`).join('');
+const openTxt = p => p.openNow === true ? `<span class="on">offen${esc(until(p))}</span>` : p.openNow === false ? '<span>geschlossen</span>' : '';
+const photoUrl = (p, i = 0, w = 900) => p.photos?.[i] ? (p.photos[i].startsWith('places/') ? `${WORKER}/photo?n=${encodeURIComponent(p.photos[i]).replace(/%2F/g, '/')}&w=${w}` : p.photos[i]) : '';
+const heart = on => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
+const icoX = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const seedOf = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0);
+// Gezeichneter Teller, wenn es kein Foto gibt
+function plate(p) {
+  const s = seedOf(p.id), food = ['#c9852a','#b8742a','#8c4a2f','#d9412b','#e0b36a','#6b4428'][s % 6], table = ['#2f4037','#e9e1d4','#36415a','#5a3b30'][s % 4];
+  return `<svg viewBox="0 0 100 92" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Kein Foto vorhanden"><rect width="100" height="92" fill="${table}"/><circle cx="50" cy="46" r="34" fill="#f7f5f1"/><circle cx="50" cy="46" r="26" fill="#fff"/><ellipse cx="48" cy="47" rx="17" ry="12" fill="${food}"/><circle cx="62" cy="36" r="5" fill="#f4d23c"/><circle cx="38" cy="58" r="2.5" fill="#5c9a3c"/></svg>`;
 }
+const pic = (p, i, w, eager) => photoUrl(p, i, w) ? `<img src="${esc(photoUrl(p, i, w))}" alt="Foto von ${esc(p.name)}" ${eager ? '' : 'loading="lazy"'} onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.f))" data-f="${esc(plate(p))}">` : plate(p);
 
-document.addEventListener('click', e => {
-  if (e.target.closest('#toSet')) { openSettings(); return; }
-  if (e.target.closest('#aiReset')) { st.ai = null; render(); return; }
-  const rx = e.target.closest('[data-relax]');
-  if (rx) { if (rx.dataset.relax === 'open') st.feats = st.feats.filter(f => f !== 'open'); else { st.feats = []; st.minR = '0'; st.prices = []; } save(); drawChips(); render(); return; }
-  const fb = e.target.closest('[data-fav]');
-  if (fb) { toggleFav(fb.dataset.fav); return; }
-  if (e.target.closest('a')) return;
-  const c = e.target.closest('main .card'); if (c) openById(c.dataset.i);
-  const cl = e.target.closest('[data-close]'); if (cl) cl.closest('dialog').close();
-});
-document.addEventListener('keydown', e => {
-  const c = e.target.closest?.('main .card');
-  if (c && e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openById(c.dataset.i); }
-});
-function findPlace(id) { return st.results.find(x => x.id === id) || st.favs[id]; }
-async function openById(id) { const p = findPlace(id); if (!p) return; await loadMorePhotos(p); openDetail(p); }
-
-function toggleFav(id) {
-  if (st.favs[id]) delete st.favs[id];
-  else {
-    const p = findPlace(id); if (!p) return;
-    const {_photos, photos, d, ...snap} = p;   // Foto-Links laufen ab, darum nicht speichern
-    st.favs[id] = {...snap, photos: []};
-  }
-  store.set('favs', st.favs);
-  render();
-  if ($('dlg').open) { const b = $('dlgBody').querySelector('[data-fav]'); if (b) { const on = !!st.favs[id]; b.setAttribute('aria-pressed', on); b.innerHTML = heart(on) + (on ? ' Gemerkt' : ' Merken'); } }
+/* ---------- Daten ---------- */
+function mapPlace(pl) {
+  return {
+    id: pl.id, name: pl.displayName?.text || 'Lokal', lat: pl.location?.latitude, lng: pl.location?.longitude,
+    rating: pl.rating, count: pl.userRatingCount, priceLevel: (pl.priceLevel || '').replace('PRICE_LEVEL_', '') || null,
+    primaryType: pl.primaryType, types: pl.types, address: pl.formattedAddress, maps: pl.googleMapsUri,
+    openNow: pl.currentOpeningHours?.openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
+    outdoor: pl.outdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.reservable, kids: pl.goodForChildren, kidsMenu: pl.menuForChildren,
+    breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
+    photos: (pl.photos || []).slice(0, 5).map(x => x.name), photoBy: pl.photos?.[0]?.authorAttributions?.[0]?.displayName,
+    reviews: (pl.reviews || []).map(r => ({text: r.text?.text || r.originalText?.text || '', rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
+  };
 }
-
-function openDetail(p) {
-  const d = km(st.center, p);
-  const today = (new Date().getDay() + 6) % 7;
-  const photos = p.photos?.length ? p.photos : [null, null, null];
-  const yes = [p.outdoor && 'Terrasse', (p.veg || /vegan|vegetarian/.test(p.primaryType || '')) && 'Vegetarisch', p.reservable && 'Reservierbar',
-    (p.kids || p.kidsMenu) && 'Kinderfreundlich', p.breakfast && 'Frühstück', isQuiet(p) && 'Ruhig zum Arbeiten'].filter(Boolean);
-  $('dlgBody').innerHTML = `<div class="sheet">
-    <div class="gal">${photos.map((ph, i) => ph?.url ? `<img src="${esc(ph.url)}" alt="Foto ${i+1} von ${esc(p.name)}" loading="lazy">` : `<div>${fakePhoto(seedOf(p.id) + i, typeLabel(p))}</div>`).join('')}</div>
-    ${p.photos?.[0]?.by ? `<div class="attr">Foto: ${/^https:/.test(p.photos[0].byUri || '') ? `<a href="${esc(p.photos[0].byUri)}" target="_blank" rel="noopener">${esc(p.photos[0].by)}</a>` : esc(p.photos[0].by)}${photos.length > 1 ? ' · wischen für mehr' : ''}</div>` : '<div class="attr">Wischen für mehr Fotos</div>'}
-    <div class="sec">
-      <h2>${esc(p.name)}</h2>
-      <div class="line"><span class="stars">★ <b>${fmtR(p.rating)}</b></span><span>${(p.count || 0).toLocaleString('de-AT')} Rezensionen</span>${p.priceLevel ? `<span>${PRICE_SIGN[p.priceLevel] || ''}</span>` : ''}</div>
-      <div class="line"><span>${esc(typeLabel(p))}</span><span>${fmtDist(d)} · ${walk(d)}</span>${openTxt(p)}</div>
-      ${p.address ? `<div class="line" style="margin-top:4px">${esc(p.address)}</div>` : ''}
-      ${tagsHtml(p)}
-      ${yes.length ? `<div class="feats">${yes.map(y => `<span>✓ ${y}</span>`).join('')}</div>` : ''}
-      <div class="btns">
-        <a class="btn" href="${esc(routeUrl(p))}" target="_blank" rel="noopener">Route</a>
-        <a class="btn alt" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">In Google Maps</a>
-        <button class="btn alt" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}">${heart(!!st.favs[p.id])} ${st.favs[p.id] ? 'Gemerkt' : 'Merken'}</button>
-      </div>
-      ${p.hours?.length ? `<h3>Öffnungszeiten</h3><ul class="hours">${p.hours.map((h, i) => `<li class="${i === today ? 'today' : ''}">${esc(h)}</li>`).join('')}</ul>` : ''}
-      ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>${p.reviews.map(r => `<div class="rev">
-          <div class="who">${esc(r.by)} <span class="stars">${'★'.repeat(Math.round(r.rating || 0))}</span></div>
-          <div class="when">${esc(r.when)}</div>${(r.text || '').length > 200 ? `<p class="clamp" onclick="this.classList.remove('clamp')">${esc(r.text)}</p>` : `<p>${esc(r.text)}</p>`}</div>`).join('')}
-        <a class="btn alt" style="margin-top:8px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>` : ''}
-    </div></div>`;
-  $('dlg').showModal();
-  $('dlg').scrollTop = 0;
+async function api(body) {
+  const r = await fetch(WORKER + '/search', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 429) throw new Error('limit');
+  if (!r.ok) throw new Error(d.error || 'Fehler ' + r.status);
+  return d.places || [];
 }
-$('dlgBody').addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (b) { e.stopPropagation(); toggleFav(b.dataset.fav); } });
-$('x').addEventListener('click', () => $('dlg').close());
-
-/* ---------- Einstellungen ---------- */
-function openSettings() {
-  const k = store.get('key', '');
-  $('dlgBody').innerHTML = `<form class="set" id="setF">
-    <h2 style="font-size:28px;margin:0">Google-Schlüssel</h2>
-    <p>Für echte Lokale, Fotos und Rezensionen braucht die App einen eigenen Google-Maps-API-Schlüssel. Er bleibt nur auf diesem Gerät gespeichert.</p>
-    <label for="apiKey">API-Schlüssel</label>
-    <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(k)}">
-    <small>Leer lassen und speichern = zurück zu den Beispieldaten.</small>
-    <div class="btns"><button class="btn" type="submit">Speichern</button></div>
-    <h3>So bekommst du einen Schlüssel</h3>
-    <ol>
-      <li>Auf console.cloud.google.com ein Projekt anlegen und ein Rechnungskonto verbinden (Google verlangt das, auch für die Gratis-Kontingente).</li>
-      <li>„Maps JavaScript API“ und „Places API (New)“ aktivieren.</li>
-      <li>Unter „Anmeldedaten“ einen API-Schlüssel erstellen und auf die Adresse dieser Seite (HTTP-Referrer) und diese zwei APIs beschränken.</li>
-      <li>Die App bremst sich selbst: höchstens 30 Suchen und 30 Fotos pro Tag.</li>
-    </ol>
-  </form>`;
-  $('dlg').showModal();
-  $('setF').addEventListener('submit', e => { e.preventDefault(); store.set('key', $('apiKey').value.trim()); location.reload(); });
-}
-$('cog').addEventListener('click', openSettings);
-
-function usage() {
-  const m = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
-  const u = store.get('usage', {m, n: 0});
-  return u.m === m ? u : {m, n: 0};
-}
-function bump() { const u = usage(); u.n++; store.set('usage', u); }
-// Tagesbremse: Google verrechnet ab einer Gratismenge pro Monat. 30 Suchen und 30 Fotos am Tag bleiben darunter.
-const LIMIT = {s: 30, p: 30};
-function today() {
-  const d = new Date().toISOString().slice(0, 10);
-  const t = store.get('today', {d, s: 0, p: 0});
-  return t.d === d ? t : {d, s: 0, p: 0};
-}
-function take(kind) { const t = today(); if (t[kind] >= LIMIT[kind]) return false; t[kind]++; store.set('today', t); return true; }
-const CACHE_MS = 15 * 60 * 1000;
-
-/* ---------- Standort ---------- */
-$('locBtn').addEventListener('click', () => { $('locMsg').textContent = ''; $('locDlg').showModal(); });
-$('me').addEventListener('click', () => {
-  if (!navigator.geolocation) { $('locMsg').textContent = 'Standort nicht verfügbar.'; return; }
-  $('locMsg').textContent = 'Suche deinen Standort…';
-  navigator.geolocation.getCurrentPosition(pos => {
-    st.center = {lat: pos.coords.latitude, lng: pos.coords.longitude}; st.place = 'Dein Standort';
-    store.set('center', st.center); store.set('place', st.place); $('locDlg').close(); drawChips(); search();
-  }, () => { $('locMsg').textContent = 'Standort nicht verfügbar. Gib einen Ort ein.'; }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
-});
-$('whereF').addEventListener('submit', async e => {
-  e.preventDefault();
-  const q = $('where').value.trim(); if (!q) return;
-  if (st.demo) { $('locMsg').textContent = 'Ortssuche geht erst mit Google-Schlüssel.'; return; }
-  try {
-    if (!take('s')) { $('locMsg').textContent = `Tageslimit von ${LIMIT.s} Google-Suchen erreicht. Morgen geht es wieder.`; return; }
-    const {Place} = await google.maps.importLibrary('places');
-    bump();
-    const {places} = await Place.searchByText({textQuery: q, fields: ['displayName','location'], locationBias: {lat: 48.2085, lng: 16.3721}, maxResultCount: 1, language: 'de', region: 'at'});
-    if (!places.length) { $('locMsg').textContent = 'Ort nicht gefunden.'; return; }
-    const pl = places[0];
-    st.center = {lat: pl.location.lat(), lng: pl.location.lng()}; st.place = pl.displayName || q;
-    store.set('center', st.center); store.set('place', st.place); $('where').value = ''; $('where').blur(); $('locDlg').close();
-    drawChips(); search();
-  } catch (err) { $('locMsg').textContent = 'Fehler bei der Ortssuche: ' + err.message; }
-});
-
-/* ---------- Google Places ---------- */
 async function search() {
-  if (st.demo) { st.results = demoData(); render(); summarize(); return; }
-  if (st.occ === 'fav') { render(); return; }
-  const o0 = OCC.find(x => x.id === st.occ) || OCC[0];
-  const ck = [st.center.lat.toFixed(4), st.center.lng.toFixed(4), st.dist, (o0.g || []).join(',')].join('|');
-  const c = store.get('cache', null);
-  if (c && c.k === ck && Date.now() - c.t < CACHE_MS) { st.results = c.r; st.raw = c.raw; render(); summarize(); return; }
-  if (!take('s')) {
-    st.results = c?.r || [];
-    const msg = `<div class="demo"><b>Tageslimit erreicht:</b> heute schon ${LIMIT.s} Google-Suchen. Damit es gratis bleibt, sucht die App erst morgen wieder.${st.results.length ? ' Du siehst die letzten Ergebnisse.' : ''}</div>`;
-    if (st.results.length) { render(); $('top').insertAdjacentHTML('afterbegin', msg); }
-    else { $('top').innerHTML = msg; $('list').innerHTML = ''; $('altH').hidden = true; }
-    return;
-  }
-  st.loading = true; render();
+  if (!st.center) { $('locDlg').showModal(); return; }
+  const l = st.lust || ANY;
+  st.loading = true; st.error = ''; st.idx = 0; render();
   try {
-    const {Place, SearchNearbyRankPreference} = await google.maps.importLibrary('places');
-    const o = OCC.find(x => x.id === st.occ) || OCC[0];
-    bump();
-    const {places} = await Place.searchNearby({
-      fields: ['id','displayName','location','rating','userRatingCount','priceLevel','regularOpeningHours','utcOffsetMinutes','businessStatus','photos','reviews','formattedAddress','primaryType','types','googleMapsURI',
-        'hasOutdoorSeating','servesVegetarianFood','isReservable','isGoodForChildren','hasMenuForChildren','servesBreakfast','servesLunch','servesDessert'],
-      locationRestriction: {center: st.center, radius: +st.dist},
-      includedTypes: o.g, maxResultCount: 20,
-      rankPreference: SearchNearbyRankPreference.POPULARITY,
-      language: 'de', region: 'at'
-    });
-    const out = [];
-    const norm = v => String(v ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
-    st.raw = places.length;
-    for (const pl of places) {
-      const bs = norm(pl.businessStatus);
-      if (bs && bs !== 'OPERATIONAL') continue;
-      let openNow; try { openNow = await pl.isOpen(); } catch {}
-      out.push({
-        id: pl.id, name: pl.displayName, lat: pl.location.lat(), lng: pl.location.lng(),
-        rating: pl.rating, count: pl.userRatingCount, priceLevel: norm(pl.priceLevel) || null,
-        primaryType: pl.primaryType, types: pl.types, address: pl.formattedAddress, googleMapsURI: pl.googleMapsURI,
-        openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
-        outdoor: pl.hasOutdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.isReservable,
-        kids: pl.isGoodForChildren, kidsMenu: pl.hasMenuForChildren, breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
-        _photos: pl.photos || [], photos: out.length < 4 ? (pl.photos || []).slice(0, 1).map(photoObj).filter(Boolean) : [],
-        reviews: (pl.reviews || []).map(r => ({text: r.text, rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
-      });
+    if (!LIVE) { await new Promise(r => setTimeout(r, 250)); st.results = demoData(); }
+    else {
+      const key = JSON.stringify([st.center.lat.toFixed(3), st.center.lng.toFixed(3), st.dist, l.id, st.text]);
+      const c = store.get('cache', null);
+      if (c && c.k === key && Date.now() - c.t < 15 * 60000) st.results = c.r;
+      else {
+        const places = await api({lat: st.center.lat, lng: st.center.lng, radius: st.dist, text: st.text || l.text || '', types: st.text || l.text ? [] : l.types});
+        st.results = places.filter(p => !p.businessStatus || p.businessStatus === 'OPERATIONAL').map(mapPlace).filter(p => p.lat != null);
+        store.set('cache', {k: key, t: Date.now(), r: st.results});
+      }
     }
-    st.results = out;
-    store.set('cache', {k: ck, t: Date.now(), raw: st.raw, r: out.map(({_photos, ...x}) => x)});
-  } catch (err) {
-    st.results = []; st.loading = false;
-    $('top').innerHTML = `<div class="empty">Google-Anfrage fehlgeschlagen: ${esc(err.message)}<br>Schlüssel und freigeschaltete APIs prüfen.</div>`;
-    return;
+    st.raw = st.results.length;
+  } catch (e) {
+    st.results = []; st.error = e.message === 'limit' ? 'limit' : e.message;
   }
-  st.loading = false; render(); summarize();
+  st.loading = false; render();
 }
-function photoObj(ph) {
-  if (!take('p')) return null;
-  const a = ph.authorAttributions?.[0];
-  return {url: ph.getURI({maxWidth: 900}), by: a?.displayName, byUri: a?.uri};
+function filtered(feats = st.feats) {
+  const l = st.lust || ANY, txt = st.text.toLowerCase();
+  let r = st.results.map(p => ({...p, d: km(st.center, p)})).filter(p => p.d <= st.dist / 1000 * 1.3);
+  if (!LIVE) r = r.filter(p => txt ? (p.name + ' ' + typeLabel(p) + ' ' + p.reviews.map(x => x.text).join(' ')).toLowerCase().includes(txt) : l.m(p));
+  for (const f of FEATS) if (feats.includes(f.id)) r = r.filter(f.m);
+  if (+st.minR) r = r.filter(p => (p.rating || 0) >= +st.minR);
+  if (st.prices.length) r = r.filter(p => st.prices.includes(p.priceLevel));
+  const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5) - p.d * 0.08;
+  return r.sort((a, b) => score(b) - score(a));
 }
-// Weitere Fotos erst beim Öffnen laden: jedes Foto ist eine eigene (abgerechnete) Anfrage.
-async function loadMorePhotos(p) { if (p._photos?.length > (p.photos?.length || 0)) p.photos = [...p.photos, ...p._photos.slice(p.photos?.length || 0, 4).map(photoObj).filter(Boolean)]; }
-
-/* ---------- KI (Claude) ---------- */
-let sample = null, dict = null, listening = false, summarizing = false;
-const nowText = () => new Date().toLocaleString('de-AT', {weekday: 'long', hour: '2-digit', minute: '2-digit'});
-
-// Stichworte aus den Rezensionen, einmal pro Lokal, im Gerät zwischengespeichert
-async function summarize() {
-  if (!sample || summarizing) return;
-  const todo = st.results.filter(p => !st.tags[p.id] && p.reviews?.length).slice(0, 20);
-  if (!todo.length) return;
-  summarizing = true;
-  try {
-    const data = todo.map(p => ({id: p.id, name: p.name, art: typeLabel(p), rezensionen: p.reviews.slice(0, 5).map(r => (r.text || '').slice(0, 300))}));
-    const res = await sample.json(
-`Fasse für jedes Lokal die Rezensionen in genau 3 kurzen deutschen Stichworten zusammen (je 1 bis 3 Wörter, konkret, z. B. "Top Apfelstrudel", "Laut am Abend", "Netter Service").
-Sag außerdem, ob es laut Rezensionen ruhig genug zum Arbeiten mit Laptop ist (true/false, im Zweifel false).
-Antworte nur mit JSON: {"<id>": {"t": ["...","...","..."], "q": true|false}}
-Lokale: ${JSON.stringify(data)}`, {modelTier: 'quick'});
-    for (const p of todo) {
-      const v = res?.[p.id];
-      if (v && Array.isArray(v.t)) st.tags[p.id] = {t: v.t.slice(0, 3).map(x => String(x).slice(0, 30)), q: v.q === true};
-    }
-    const keys = Object.keys(st.tags);
-    if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete st.tags[k];
-    store.set('tags', st.tags);
-    render();
-  } catch {} finally { summarizing = false; }
-}
-
-(async () => {
-  try { sample = await window.claude?.use?.('sample'); } catch {}
-  if (!sample) return;   // ausserhalb von Claude: KI-Teile bleiben aus
-  $('askBtn').hidden = false;
-  $('askBtn').addEventListener('click', () => { $('askDlg').showModal(); $('ask').focus(); });
-  summarize();
-  try { dict = await window.claude.use('dictation'); } catch {}
-  if (!dict) return;
-  $('mic').hidden = false;
-  $('askHint').textContent = 'Mikrofon antippen und sprechen, oder einfach tippen.';
-  let base = '';
-  dict.onPartial(({text}) => { $('ask').value = (base + ' ' + text).trim(); });
-  dict.onFinal(({text}) => { base = (base + ' ' + text).trim(); $('ask').value = base; });
-  dict.onState(({state}) => {
-    const was = listening;
-    listening = state === 'listening';
-    $('mic').classList.toggle('on', listening);
-    $('mic').setAttribute('aria-label', listening ? 'Spracheingabe beenden' : 'Spracheingabe starten');
-    if (was && !listening && $('ask').value.trim()) askAI();
-  });
-  $('mic').addEventListener('click', () => {
-    if (listening) { dict.stop().catch(() => {}); return; }
-    base = '';
-    dict.start().catch(err => { if (err?.code === 'not_granted' || err?.message === 'not_granted') $('mic').hidden = true; });
-  });
-})();
-
-$('askF').addEventListener('submit', e => { e.preventDefault(); askAI(); });
-
-function applyAI(f) {
-  const ok = (v, list) => list.includes(v);
-  let refetch = false;
-  if (ok(f.occ, OCC.map(o => o.id).filter(x => x !== 'fav')) && f.occ !== st.occ) { st.occ = f.occ; refetch = true; }
-  if (Array.isArray(f.feats)) st.feats = f.feats.filter(x => FEATS.some(y => y.id === x));
-  if (ok(String(f.minR), ['0','4','4.3','4.5'])) st.minR = String(f.minR);
-  if (Array.isArray(f.prices)) st.prices = f.prices.filter(p => PRICE_SIGN[p]);
-  if (ok(String(f.dist), ['500','1000','2000','5000']) && String(f.dist) !== st.dist) { st.dist = String(f.dist); refetch = true; }
-  if (ok(f.sort, ['best','near','count'])) st.sort = f.sort;
-  save(); drawChips();
-  return refetch;
-}
-
-async function askAI() {
-  const q = $('ask').value.trim();
-  if (!q || !sample) return;
-  $('ask').blur(); $('askDlg').close();
-  $('askGo').disabled = true; $('askGo').textContent = 'Denke nach…';
-  st.ai = {summary: 'Die KI sucht passende Lokale…'}; render();
-  try {
-    const f = await sample.json(
-`Du hilfst bei der Suche nach Restaurants und Cafés. Jetzt ist ${nowText()}.
-Wandle den Wunsch in Filter um. Setze nur, was der Wunsch nahelegt, sonst den Standardwert.
-Antworte nur mit JSON:
-{"occ": Anlass, einer von ${JSON.stringify(OCC.filter(o => o.id !== 'fav').map(o => o.id + ' (' + o.label + ')'))}, nur die id, Standard "all",
- "feats": Teilmenge von ["open","terrace","veg","quiet","reserve"] (open = jetzt offen; nur wenn er jetzt oder gleich hin will; terrace = draußen sitzen; veg = vegetarisch/vegan; quiet = ruhig zum Arbeiten; reserve = reservierbar),
- "minR": "0" | "4" | "4.3" | "4.5" (bei "gut", "top" o. ä. "4.3"),
- "prices": Teilmenge von ["INEXPENSIVE","MODERATE","EXPENSIVE","VERY_EXPENSIVE"] oder [] für egal,
- "dist": "500" | "1000" | "2000" | "5000" in Metern (Standard "${st.dist}"),
- "sort": "best" | "near" | "count",
- "summary": ein kurzer deutscher Satz, was du verstanden hast}
-
-Wunsch: """${q}"""`, {modelTier: 'quick'});
-    st.ai = null;
-    if (applyAI(f || {})) await search();
-    let cand = filtered();
-    if (!cand.length) cand = st.results.map(p => ({...p, d: km(st.center, p)}));
-    const list = cand.slice(0, 25).map(p => ({
-      id: p.id, name: p.name, art: typeLabel(p), sterne: p.rating, rezensionen: p.count,
-      preis: PRICE_SIGN[p.priceLevel] || '?', entfernung: fmtDist(p.d), offen: p.openNow,
-      stichworte: st.tags[p.id]?.t, stimmen: (p.reviews || []).slice(0, 3).map(r => (r.text || '').slice(0, 220))
-    }));
-    const r = await sample.json(
-`Wähle aus diesen Lokalen die bis zu 4 passendsten für den Wunsch, bestes zuerst.
-Achte auf Inhalt der Rezensionen, Art, Bewertung, Preis, Entfernung und ob offen.
-Antworte nur mit JSON: {"picks":[{"id":"...","why":"Begründung auf Deutsch, höchstens 15 Wörter"}],"note":"nur falls nichts gut passt, kurzer Hinweis, sonst leer"}
-
-Wunsch: """${q}"""
-Lokale: ${JSON.stringify(list)}`, {modelTier: 'quick'});
-    const picks = (r?.picks || []).filter(x => st.results.some(p => p.id === x.id)).slice(0, 4).map(x => ({id: x.id, why: String(x.why || '')}));
-    st.ai = {summary: String(f?.summary || ''), note: String(r?.note || ''), picks};
-    render();
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  } catch (err) {
-    const msg = err?.code === 'rate_limited' ? 'Die KI ist gerade ausgelastet. Bitte gleich nochmal.' :
-      err?.code === 'not_granted' ? 'Die KI-Suche wurde nicht erlaubt.' : 'Das hat nicht geklappt. Bitte nochmal versuchen.';
-    st.ai = {summary: msg}; render();
-  } finally {
-    $('askGo').disabled = false; $('askGo').textContent = 'Mit KI finden';
-  }
-}
-
+const findPlace = id => st.results.find(p => p.id === id) || st.favs[id];
 /* ---------- Beispieldaten (erfunden) ---------- */
 function demoData() {
   const c = st.center;
@@ -732,21 +337,169 @@ function demoData() {
   }));
 }
 
-/* ---------- Start ---------- */
-drawChips();
-const key = store.get('key', '');
-if (key) {
-  st.demo = false;
-  window.__ffInit = () => search();
-  const s = document.createElement('script');
-  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&language=de&region=AT&callback=__ffInit`;
-  s.async = true;
-  s.onerror = () => { st.demo = true; search(); $('loc').textContent = 'Google konnte nicht geladen werden, zeige Beispieldaten.'; };
-  window.gm_authFailure = () => { $('top').innerHTML = '<div class="empty">Google hat den Schlüssel abgelehnt. In den Einstellungen prüfen.</div>'; };
-  document.head.appendChild(s);
-} else {
-  search();
+/* ---------- Darstellung ---------- */
+const nFilt = () => st.feats.length + (+st.minR ? 1 : 0) + st.prices.length;
+const filtChip = () => `<button class="chip" data-a="filter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${nFilt() ? ` <b>${nFilt()}</b>` : ''}</button>`;
+const title = () => st.text ? `„${esc(st.text)}“` : esc((st.lust || ANY).label);
+const tagsOf = p => [p.outdoor && 'Terrasse', p.veg && 'Vegetarisch', (p.kids || p.kidsMenu) && 'Kinderfreundlich', p.reservable && 'Reservierbar', PRICE_SIGN[p.priceLevel]].filter(Boolean).slice(0, 4);
+
+function render() {
+  const red = st.view === 'start';
+  $('top').classList.toggle('red', red);
+  $('loc').textContent = st.place;
+  const a = $('app');
+  if (st.view === 'start') {
+    a.innerHTML = `<section class="hero"><h1 class="h">Worauf hast<br>du Lust?</h1></section>
+      <div class="tiles">${LUST.map(l => `<button class="tile" data-lust="${l.id}"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg>${esc(l.label)}</button>`).join('')}
+        <button class="tile wide" data-lust="any"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Egal – zeig mir, was jetzt offen hat</button></div>
+      <form class="ask" id="askF"><input id="ask" placeholder="Oder schreib, worauf du Lust hast …" aria-label="Wunsch eingeben" enterkeyhint="search" autocomplete="off"><button aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
+      ${LIVE ? '' : '<p class="demo"><b>Beispieldaten</b> zum Ausprobieren. Echte Lokale gibt es auf der veröffentlichten Seite.</p>'}
+      ${Object.keys(st.favs).length ? `<h2 class="sec">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
+      <p class="note">Tipp: Auf der iPhone-Tastatur kannst du mit dem Mikrofon auch einfach sprechen.</p>`;
+    return;
+  }
+  const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>`;
+  if (st.loading) { a.innerHTML = head + '<div class="spin" role="status" aria-label="Suche läuft"></div>'; return; }
+  if (st.error) {
+    a.innerHTML = head + `<div class="empty">${st.error === 'limit' ? '<b>Für heute ist Schluss.</b><br>Damit gusta gratis bleibt, gibt es pro Tag nur eine bestimmte Zahl an Suchen für alle zusammen. Morgen geht es weiter.' : 'Das hat nicht geklappt: ' + esc(st.error)}<br><button class="go" data-a="retry">Nochmal versuchen</button></div>`;
+    return;
+  }
+  const r = filtered();
+  if (!r.length) {
+    const relax = st.feats.includes('open') ? filtered(st.feats.filter(f => f !== 'open')).length : 0;
+    a.innerHTML = head + `<div class="empty">${st.raw ? 'Mit diesen Filtern passt gerade nichts.' : 'In dieser Entfernung hat Google nichts gefunden.'}<br>
+      ${relax ? `<button class="go" data-a="relax">Auch geschlossene zeigen (${relax})</button>` : nFilt() ? '<button class="go" data-a="reset">Filter zurücksetzen</button>' : st.dist < 20000 ? '<button class="go" data-a="wider">Weiter weg suchen</button>' : ''}</div>`;
+    return;
+  }
+  if (st.view === 'list') {
+    a.innerHTML = head + `<div class="list">${r.map((p, i) => row(p, i < 6)).join('')}</div><button class="link" data-a="pick">Einzeln ansehen</button>`;
+    return;
+  }
+  const i = Math.min(st.idx, r.length - 1), p = r[i];
+  a.innerHTML = head + `<div class="stack"><article class="card" data-id="${esc(p.id)}">
+      <div class="ph">${pic(p, 0, 900, true)}<span class="badge l">${i === 0 ? 'Passt am besten' : 'Alternative'}</span><span class="badge r">${i + 1} von ${r.length}</span></div>
+      <div class="body">
+        <div class="row1"><h1 class="name h">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
+        <p class="meta">${esc(typeLabel(p))} · ${way(p.d)}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
+        ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      </div></article></div>
+    <div class="acts">
+      <button class="round" data-a="next" aria-label="Nächstes Lokal">${icoX}</button>
+      <a class="go" href="${esc(routeUrl(p))}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Hinbringen</a>
+      <button class="round fav" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Nicht mehr merken' : 'Merken'}">${heart(!!st.favs[p.id])}</button>
+    </div>
+    <button class="link" data-a="list">Alle ${r.length} als Liste</button>`;
+  // nächstes Foto schon vorladen
+  const n = r[(i + 1) % r.length]; if (n && photoUrl(n)) { const im = new Image(); im.src = photoUrl(n, 0, 900); }
 }
+function row(p, photo) {
+  return `<button class="li" data-id="${esc(p.id)}"><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span></button>`;
+}
+
+function openDetail(p) {
+  const d = st.center ? km(st.center, p) : 0, today = (new Date().getDay() + 6) % 7;
+  const n = Math.max(1, Math.min(4, p.photos?.length || 0));
+  const fact = (on, t) => on ? `<span>✓ ${t}</span>` : '';
+  $('dlgBody').innerHTML = `<button class="x" data-close aria-label="Schließen">${icoX}</button>
+    <div class="gal">${[...Array(n)].map((_, i) => pic(p, i, 900, i === 0)).join('')}</div>
+    <div class="det">
+      ${p.photoBy ? `<span class="small">Foto: ${esc(p.photoBy)}${n > 1 ? ' · wischen für mehr' : ''}</span>` : ''}
+      <h1 class="h">${esc(p.name)}</h1>
+      <p class="meta"><b style="color:var(--red)">★ ${fmtR(p.rating)}</b> · ${(p.count || 0).toLocaleString('de-AT')} Bewertungen${PRICE_SIGN[p.priceLevel] ? ' · ' + PRICE_SIGN[p.priceLevel] : ''}<br>${esc(typeLabel(p))}${d ? ' · ' + fmtDist(d) + ' · ' + way(d) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
+      ${p.address ? `<p class="meta">${esc(p.address)}</p>` : ''}
+      <div class="tags">${fact(p.outdoor, 'Terrasse')}${fact(p.veg, 'Vegetarisch')}${fact(p.kids || p.kidsMenu, 'Kinderfreundlich')}${fact(p.reservable, 'Reservierbar')}${fact(p.breakfast, 'Frühstück')}</div>
+      <div class="btns">
+        <a class="btn red" href="${esc(routeUrl(p))}" target="_blank" rel="noopener">Hinbringen</a>
+        <a class="btn" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">In Google Maps</a>
+        <button class="btn full" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}">${heart(!!st.favs[p.id])} ${st.favs[p.id] ? 'Gemerkt' : 'Merken'}</button>
+      </div>
+      ${p.hours?.length ? `<h3>Öffnungszeiten</h3><ul class="hours">${p.hours.map((h, i) => `<li class="${i === today ? 'today' : ''}">${esc(h)}</li>`).join('')}</ul>` : ''}
+      ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>${p.reviews.map(r => `<div class="rev"><b>${esc(r.by)}</b> <span style="color:#e3a21a">${'★'.repeat(Math.round(r.rating || 0))}</span> <span class="small">${esc(r.when)}</span>
+        ${(r.text || '').length > 200 ? `<p class="clamp">${esc(r.text)}</p><button class="more" data-a="more">mehr lesen</button>` : `<p>${esc(r.text)}</p>`}</div>`).join('')}
+        <a class="btn" style="margin-top:6px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>` : ''}
+    </div>`;
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+}
+
+function drawFilters() {
+  const o = (attr, val, on, label) => `<button class="opt" data-${attr}="${val}" aria-pressed="${on}">${label}</button>`;
+  $('fFeats').innerHTML = FEATS.map(f => o('f', f.id, st.feats.includes(f.id), f.label)).join('');
+  $('fDist').innerHTML = DISTS.map(([v, l]) => o('d', v, st.dist === v, l)).join('');
+  $('fRate').innerHTML = RATES.map(([v, l]) => o('r', v, st.minR === v, l)).join('');
+  $('fPrice').innerHTML = PRICES.map(([v, l]) => o('p', v, st.prices.includes(v), l)).join('');
+}
+
+function toggleFav(id) {
+  const p = findPlace(id); if (!p) return;
+  if (st.favs[id]) delete st.favs[id];
+  else { const {d, ...keep} = p; st.favs[id] = keep; }
+  store.set('favs', st.favs);
+  render();
+  if ($('dlg').open) openDetail(p);
+}
+function go(lust, text = '') { st.lust = lust; st.text = text; st.view = 'pick'; window.scrollTo(0, 0); search(); }
+
+/* ---------- Bedienung ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const cl = t.closest('[data-close]'); if (cl) { cl.closest('dialog').close(); return; }
+  const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
+  const ls = t.closest('[data-lust]'); if (ls) { go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
+  const ac = t.closest('[data-a]');
+  if (ac) {
+    const a = ac.dataset.a;
+    if (a === 'back') { st.view = 'start'; render(); window.scrollTo(0, 0); }
+    else if (a === 'next') { st.idx = (st.idx + 1) % filtered().length; render(); }
+    else if (a === 'list') { st.view = 'list'; render(); window.scrollTo(0, 0); }
+    else if (a === 'pick') { st.view = 'pick'; render(); window.scrollTo(0, 0); }
+    else if (a === 'filter') { drawFilters(); $('filtDlg').showModal(); }
+    else if (a === 'retry') search();
+    else if (a === 'relax') { st.feats = st.feats.filter(f => f !== 'open'); save(); render(); }
+    else if (a === 'reset') { st.feats = []; st.minR = '0'; st.prices = []; save(); render(); }
+    else if (a === 'wider') { st.dist = DISTS.find(([v]) => v > st.dist)?.[0] || 20000; save(); search(); }
+    else if (a === 'more') { ac.previousElementSibling.classList.remove('clamp'); ac.remove(); }
+    return;
+  }
+  const f = t.closest('[data-f]'); if (f) { const id = f.dataset.f; st.feats = st.feats.includes(id) ? st.feats.filter(x => x !== id) : [...st.feats, id]; st.idx = 0; save(); drawFilters(); render(); return; }
+  const d = t.closest('[data-d]'); if (d) { st.dist = +d.dataset.d; save(); drawFilters(); search(); return; }
+  const r = t.closest('[data-r]'); if (r) { st.minR = r.dataset.r; st.idx = 0; save(); drawFilters(); render(); return; }
+  const pr = t.closest('[data-p]'); if (pr) { const v = pr.dataset.p; st.prices = st.prices.includes(v) ? st.prices.filter(x => x !== v) : [...st.prices, v]; st.idx = 0; save(); drawFilters(); render(); return; }
+  const c = t.closest('[data-id]'); if (c && !t.closest('a')) { const p = findPlace(c.dataset.id); if (p) openDetail(p); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'askF') { e.preventDefault(); const q = $('ask').value.trim(); if (q) { $('ask').blur(); go(null, q); } }
+});
+$('home').addEventListener('click', () => { st.view = 'start'; render(); window.scrollTo(0, 0); });
+$('favBtn').addEventListener('click', () => { st.view = 'start'; render(); const s = document.querySelector('.sec'); if (s) s.scrollIntoView({behavior: 'smooth'}); });
+$('locBtn').addEventListener('click', () => { $('locMsg').textContent = ''; $('locDlg').showModal(); });
+for (const dl of document.querySelectorAll('dialog')) dl.addEventListener('click', e => { if (e.target === dl && dl.classList.contains('sheet')) dl.close(); });
+
+function setPlace(c, name) {
+  st.center = c; st.place = name; store.set('center', c); store.set('place', name);
+  $('locDlg').close(); render(); if (st.view !== 'start') search();
+}
+$('me').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('locMsg').textContent = 'Standort ist auf diesem Gerät nicht verfügbar.'; return; }
+  $('locMsg').textContent = 'Suche deinen Standort …';
+  navigator.geolocation.getCurrentPosition(pos => setPlace({lat: pos.coords.latitude, lng: pos.coords.longitude}, 'Dein Standort'),
+    () => { $('locMsg').textContent = 'Standort nicht erlaubt. Gib einen Ort ein.'; }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+});
+$('whereF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('where').value.trim(); if (!q) return;
+  if (!LIVE) { setPlace({lat: 48.2085, lng: 16.3721}, q + ' (Beispiel)'); return; }
+  $('locMsg').textContent = 'Suche …';
+  try {
+    const [pl] = await api({lat: st.center?.lat ?? 48.2, lng: st.center?.lng ?? 16.37, radius: 50000, text: q, geo: 1});
+    if (!pl) { $('locMsg').textContent = 'Ort nicht gefunden.'; return; }
+    $('where').value = '';
+    setPlace({lat: pl.location.latitude, lng: pl.location.longitude}, pl.displayName?.text || q);
+  } catch (err) { $('locMsg').textContent = err.message === 'limit' ? 'Tageslimit erreicht, morgen geht es wieder.' : 'Fehler: ' + err.message; }
+});
+
+if (!st.center && !LIVE) st.center = {lat: 48.2085, lng: 16.3721}, st.place = 'Wien (Beispiel)';
+render();
+if (!st.center) setTimeout(() => $('locDlg').showModal(), 300);
 }
 </script>
 </body>
