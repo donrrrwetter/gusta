@@ -74,6 +74,8 @@ a{color:inherit}
 .acts{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 16px 8px}
 .round{width:60px;height:60px;border-radius:30px;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 6px #0000001a}
 .round.fav{color:var(--red)}
+.round.onph{position:absolute;right:14px;bottom:14px;width:50px;height:50px}
+.card{touch-action:pan-y}
 .go{height:60px;padding:0 28px;border-radius:30px;background:var(--red);color:#fff;text-decoration:none;font:700 18px 'Schibsted Grotesk',sans-serif;display:flex;align-items:center;gap:8px}
 .link{display:block;margin:6px auto 20px;border:0;background:none;color:var(--mute);font-weight:600;text-decoration:underline;padding:10px}
 /* Liste */
@@ -372,28 +374,28 @@ function render() {
     return;
   }
   if (st.view === 'list') {
-    a.innerHTML = head + `<div class="list">${r.map((p, i) => row(p, i < 6)).join('')}</div><button class="link" data-a="pick">Einzeln ansehen</button>`;
+    a.innerHTML = head + `<div class="list">${r.map((p, i) => row(p, i < 6, i)).join('')}</div><button class="link" data-a="pick">Einzeln ansehen</button>`;
     return;
   }
   const i = Math.min(st.idx, r.length - 1), p = r[i];
   a.innerHTML = head + `<div class="stack"><article class="card" data-id="${esc(p.id)}">
-      <div class="ph">${pic(p, 0, 900, true)}<span class="badge l">${i === 0 ? 'Passt am besten' : 'Alternative'}</span><span class="badge r">${i + 1} von ${r.length}</span></div>
+      <div class="ph">${pic(p, 0, 900, true)}<span class="badge l">${i === 0 ? 'Passt am besten' : 'Alternative'}</span><span class="badge r">${i + 1} von ${r.length}</span><button class="round fav onph" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Nicht mehr merken' : 'Merken'}">${heart(!!st.favs[p.id])}</button></div>
       <div class="body">
         <div class="row1"><h1 class="name h">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
         <p class="meta">${esc(typeLabel(p))} · ${way(p.d)}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
         ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       </div></article></div>
     <div class="acts">
-      <button class="round" data-a="next" aria-label="Nächstes Lokal">${icoX}</button>
+      <button class="round" data-a="prev" aria-label="Voriges Lokal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <a class="go" href="${esc(routeUrl(p))}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Hinbringen</a>
-      <button class="round fav" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Nicht mehr merken' : 'Merken'}">${heart(!!st.favs[p.id])}</button>
+      <button class="round" data-a="next" aria-label="Nächstes Lokal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <button class="link" data-a="list">Alle ${r.length} als Liste</button>`;
+    <p class="note" style="margin-top:0">Wischen oder Pfeile: Lokal wechseln · Antippen: Details</p><button class="link" data-a="list">Alle ${r.length} als Liste</button>`;
   // nächstes Foto schon vorladen
   const n = r[(i + 1) % r.length]; if (n && photoUrl(n)) { const im = new Image(); im.src = photoUrl(n, 0, 900); }
 }
-function row(p, photo) {
-  return `<button class="li" data-id="${esc(p.id)}"><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span></button>`;
+function row(p, photo, i) {
+  return `<button class="li" ${i != null ? `data-i="${i}"` : `data-id="${esc(p.id)}"`}><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span></button>`;
 }
 
 function openDetail(p) {
@@ -437,10 +439,36 @@ function toggleFav(id) {
   render();
   if ($('dlg').open) openDetail(p);
 }
+function step(dir) {
+  const n = filtered().length; if (!n) return;
+  st.idx = (Math.min(st.idx, n - 1) + dir + n) % n; render();
+  const c = document.querySelector('.card');
+  if (c && !matchMedia('(prefers-reduced-motion: reduce)').matches) c.animate([{transform: `translateX(${dir * 60}px)`, opacity: .3}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out'});
+}
+// Wischen auf der großen Karte: links = nächstes, rechts = voriges
+let sw = null, swiped = false;
+document.addEventListener('touchstart', e => { const c = e.target.closest('.card'); sw = c && e.touches.length === 1 ? {c, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, lock: null} : null; }, {passive: true});
+document.addEventListener('touchmove', e => {
+  if (!sw) return;
+  const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+  if (sw.lock == null && Math.abs(dx) + Math.abs(dy) > 8) sw.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (sw.lock !== 'x') return;
+  e.preventDefault(); sw.dx = dx;
+  sw.c.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+}, {passive: false});
+document.addEventListener('touchend', () => {
+  if (!sw) return;
+  const {c, dx, lock} = sw; sw = null;
+  if (lock !== 'x') return;
+  swiped = true; setTimeout(() => swiped = false, 350);
+  if (Math.abs(dx) > 70) step(dx < 0 ? 1 : -1);
+  else { c.style.transition = 'transform .2s'; c.style.transform = ''; }
+});
 function go(lust, text = '') { st.lust = lust; st.text = text; st.view = 'pick'; window.scrollTo(0, 0); search(); }
 
 /* ---------- Bedienung ---------- */
 document.addEventListener('click', e => {
+  if (swiped) return;
   const t = e.target;
   const cl = t.closest('[data-close]'); if (cl) { cl.closest('dialog').close(); return; }
   const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
@@ -449,7 +477,8 @@ document.addEventListener('click', e => {
   if (ac) {
     const a = ac.dataset.a;
     if (a === 'back') { st.view = 'start'; render(); window.scrollTo(0, 0); }
-    else if (a === 'next') { st.idx = (st.idx + 1) % filtered().length; render(); }
+    else if (a === 'next') step(1);
+    else if (a === 'prev') step(-1);
     else if (a === 'list') { st.view = 'list'; render(); window.scrollTo(0, 0); }
     else if (a === 'pick') { st.view = 'pick'; render(); window.scrollTo(0, 0); }
     else if (a === 'filter') { drawFilters(); $('filtDlg').showModal(); }
@@ -464,6 +493,7 @@ document.addEventListener('click', e => {
   const d = t.closest('[data-d]'); if (d) { st.dist = +d.dataset.d; save(); drawFilters(); search(); return; }
   const r = t.closest('[data-r]'); if (r) { st.minR = r.dataset.r; st.idx = 0; save(); drawFilters(); render(); return; }
   const pr = t.closest('[data-p]'); if (pr) { const v = pr.dataset.p; st.prices = st.prices.includes(v) ? st.prices.filter(x => x !== v) : [...st.prices, v]; st.idx = 0; save(); drawFilters(); render(); return; }
+  const li = t.closest('[data-i]'); if (li) { st.idx = +li.dataset.i; st.view = 'pick'; render(); window.scrollTo(0, 0); return; }
   const c = t.closest('[data-id]'); if (c && !t.closest('a')) { const p = findPlace(c.dataset.id); if (p) openDetail(p); }
 });
 document.addEventListener('submit', e => {
