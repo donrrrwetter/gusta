@@ -70,8 +70,9 @@ a{color:inherit}
 .score small{font-size:12px;color:var(--mute)}
 .meta{margin:0;font-size:15px;color:var(--mute)}
 .on{color:var(--ok);font-weight:600}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags span{font-size:13px;padding:4px 10px;border-radius:0;background:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 14px}
+.tags span{font-size:14px;padding:0;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.tags span::before{content:'';width:6px;height:6px;background:var(--red);border-radius:50%}
 .acts{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 16px 8px}
 .round{width:60px;height:60px;border-radius:0;border:0;background:var(--card);display:grid;place-items:center;box-shadow:none}
 .round.fav{color:var(--red)}
@@ -142,7 +143,7 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .top.red .pill,.top.red .ico{border-color:#fff;background:transparent}
 .stack::before{display:none}
 .card{border:2px solid var(--ink);box-shadow:none}
-.tags span{background:var(--card);border:1.5px solid var(--ink)}
+.tags span{background:none;border:0}
 .round{border:2px solid var(--ink);box-shadow:none}
 .round.onph{border:0}
 .go{border:2px solid var(--ink);font-size:21px}
@@ -161,6 +162,30 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 .swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 16px}
 .sw{aspect-ratio:1;width:100%;max-width:40px;border:2px solid var(--ink);border-radius:50%;padding:0;justify-self:center}
 .sw[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:3px}
+.more2{font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.li{grid-template-columns:50px minmax(0,1fr) 60px 14px}
+.chev{color:var(--mute)}
+.gal{cursor:zoom-in}
+.dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+dialog.lb{background:#000;max-width:none}
+.lbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:calc(100% - 60px);margin-top:50px}
+.lbs img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.galw{position:relative}
+.gal.multi{gap:4px;scroll-snap-type:x mandatory}
+.gal.multi>*{flex:0 0 86%}
+.pcount{position:absolute;left:12px;bottom:12px;background:#171412d9;color:#fff;font-size:13px;font-weight:700;padding:6px 10px;display:inline-flex;gap:6px;align-items:center;pointer-events:none}
+.gnext{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:#fff;color:var(--ink);border:2px solid var(--ink);display:grid;place-items:center;cursor:pointer}
+.pager{margin:14px 16px 0;height:4px;background:var(--line)}
+.pager i{display:block;height:100%;background:var(--ink);transition:width .25s}
+.swipe{margin:10px 16px 0;text-align:center;color:var(--mute);font-size:13px;font-weight:600}
+.swipe span{display:inline-block;margin:0 6px;color:var(--ink);font-size:16px;animation:sw 1.6s ease-in-out infinite}
+.swipe span:last-child{animation-direction:reverse}
+@keyframes sw{50%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){.swipe span{animation:none}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);margin-top:4px}
+.seg button{background:var(--card);border:0;border-left:2px solid var(--ink);padding:9px 2px;font:600 13px Archivo,sans-serif;color:var(--ink);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -194,6 +219,7 @@ dialog.sheet .x{position:static;float:right;background:var(--soft);color:var(--i
 </dialog>
 
 <dialog id="dlg" aria-label="Lokal"><div id="dlgBody"></div></dialog>
+<dialog id="lb" class="lb" aria-label="Fotos"></dialog>
 <script>
 {
 // Adresse der Zwischenstation (Cloudflare Worker). Leer = Beispieldaten.
@@ -264,6 +290,7 @@ function applyTheme(id) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t[2]);
 }
 const st = {
+  rs: 'rel',
   view: 'start', lust: null, text: '', idx: 0,
   feats: store.get('feats', ['open']), dist: store.get('dist', 5000), minR: store.get('minR', '0'), prices: store.get('prices', []),
   center: store.get('center', null), place: store.get('place', 'Standort wählen'),
@@ -312,7 +339,7 @@ function mapPlace(pl) {
     outdoor: pl.outdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.reservable, kids: pl.goodForChildren, kidsMenu: pl.menuForChildren,
     breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
     photos: (pl.photos || []).slice(0, 5).map(x => x.name), photoBy: pl.photos?.[0]?.authorAttributions?.[0]?.displayName,
-    reviews: (pl.reviews || []).map(r => ({text: r.text?.text || r.originalText?.text || '', rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || ''}))
+    reviews: (pl.reviews || []).map(r => ({text: r.text?.text || r.originalText?.text || '', rating: r.rating, by: r.authorAttribution?.displayName || 'Google-Nutzer', when: r.relativePublishTimeDescription || '', t: Date.parse(r.publishTime || '') || 0}))
   };
 }
 async function api(body) {
@@ -394,7 +421,7 @@ function demoData() {
     lat: c.lat + dy, lng: c.lng + dx, address: 'Beispielgasse ' + (i + 3) + ', 1010 Wien',
     hours: days.map((d, j) => `${d}: ${j === 6 && !openNow ? 'Geschlossen' : '08:00–22:00'}`),
     photos: [], ...attrs,
-    reviews: revs.map((text, j) => ({text, by: who[j], when: when[j], rating: j === 1 ? 4 : 5}))
+    reviews: revs.map((text, j) => ({text, by: who[j], when: when[j], rating: j === 1 ? 4 : 5, t: Date.now() - j * 9e8}))
   }));
 }
 
@@ -454,28 +481,36 @@ function render() {
         <div class="row1"><h1 class="name h">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
         <p class="meta">${esc(typeLabel(p))} · ${way(p.d)}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
         ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        <span class="more2">Details, Öffnungszeiten &amp; Rezensionen ›</span>
       </div></article></div>
     <div class="acts">
       <button class="round" data-a="prev" aria-label="Voriges Lokal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <a class="go" href="${esc(routeUrl(p))}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Hinbringen</a>
       <button class="round" data-a="next" aria-label="Nächstes Lokal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <p class="note" style="margin-top:0">Wischen oder Pfeile: Lokal wechseln · Antippen: Details</p><button class="link" data-a="list">Alle ${r.length} als Liste</button>`;
+    <div class="pager" aria-hidden="true"><i style="width:${(i + 1) / r.length * 100}%"></i></div>
+    <p class="swipe"><span>←</span> Wischen: nächstes oder voriges Lokal <span>→</span></p><button class="link" data-a="list">Alle ${r.length} als Liste</button>`;
   // nächstes Foto schon vorladen
+  if (r.length > 1 && (+localStorage.gu_nudge || 0) < 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    localStorage.gu_nudge = (+localStorage.gu_nudge || 0) + 1;
+    setTimeout(() => document.querySelector('.card')?.animate([{transform: 'none'}, {transform: 'translateX(-46px) rotate(-1.5deg)'}, {transform: 'none'}, {transform: 'translateX(46px) rotate(1.5deg)'}, {transform: 'none'}], {duration: 1400, easing: 'ease-in-out'}), 600);
+  }
   const n = r[(i + 1) % r.length]; if (n && photoUrl(n)) { const im = new Image(); im.src = photoUrl(n, 0, 900); }
 }
 function row(p, photo, i) {
-  return `<button class="li" ${i != null ? `data-i="${i}"` : `data-id="${esc(p.id)}"`}><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span></button>`;
+  return `<button class="li" ${i != null ? `data-i="${i}"` : `data-id="${esc(p.id)}"`}><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
 }
 
 function openDetail(p) {
   const d = st.center ? km(st.center, p) : 0, today = (new Date().getDay() + 6) % 7;
   const n = Math.max(1, Math.min(4, p.photos?.length || 0));
-  const fact = (on, t) => on ? `<span>✓ ${t}</span>` : '';
+  const fact = (on, t) => on ? `<span>${t}</span>` : '';
   $('dlgBody').innerHTML = `<button class="x" data-close aria-label="Schließen">${icoX}</button>
-    <div class="gal">${[...Array(n)].map((_, i) => pic(p, i, 900, i === 0)).join('')}</div>
+    <div class="galw"><div class="gal${n > 1 ? ' multi' : ''}" data-lb="${esc(p.id)}">${[...Array(n)].map((_, i) => pic(p, i, 900, i === 0)).join('')}</div>
+    ${n > 1 ? `<span class="pcount"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/></svg><b>1</b>&thinsp;/&thinsp;${n} Fotos</span><button class="gnext" data-a="gnext" aria-label="Nächstes Foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div>
+    ${n > 1 ? `<div class="dots">${[...Array(n)].map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
     <div class="det">
-      ${p.photoBy ? `<span class="small">Foto: ${esc(p.photoBy)}${n > 1 ? ' · wischen für mehr' : ''}</span>` : ''}
+      ${p.photoBy ? `<span class="small">Foto: ${esc(p.photoBy)}</span>` : ''}
       <h1 class="h">${esc(p.name)}</h1>
       <p class="meta"><b style="color:var(--red)">★ ${fmtR(p.rating)}</b> · ${(p.count || 0).toLocaleString('de-AT')} Bewertungen${PRICE_SIGN[p.priceLevel] ? ' · ' + PRICE_SIGN[p.priceLevel] : ''}<br>${esc(typeLabel(p))}${d ? ' · ' + fmtDist(d) + ' · ' + way(d) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
       ${p.address ? `<p class="meta">${esc(p.address)}</p>` : ''}
@@ -486,13 +521,35 @@ function openDetail(p) {
         <button class="btn full" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}">${heart(!!st.favs[p.id])} ${st.favs[p.id] ? 'Gemerkt' : 'Merken'}</button>
       </div>
       ${p.hours?.length ? `<h3>Öffnungszeiten</h3><ul class="hours">${p.hours.map((h, i) => `<li class="${i === today ? 'today' : ''}">${esc(h)}</li>`).join('')}</ul>` : ''}
-      ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>${p.reviews.map(r => `<div class="rev"><b>${esc(r.by)}</b> <span style="color:#e3a21a">${'★'.repeat(Math.round(r.rating || 0))}</span> <span class="small">${esc(r.when)}</span>
-        ${(r.text || '').length > 200 ? `<p class="clamp">${esc(r.text)}</p><button class="more" data-a="more">mehr lesen</button>` : `<p>${esc(r.text)}</p>`}</div>`).join('')}
-        <a class="btn" style="margin-top:6px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>` : ''}
+      ${p.reviews?.length ? `<h3>Rezensionen auf Google</h3>
+        <div class="seg" role="group" aria-label="Rezensionen sortieren">${REVSORT.map(([k, t]) => `<button data-rs="${k}" aria-pressed="${k === st.rs}">${t}</button>`).join('')}</div>
+        <p class="small" style="margin:6px 0 0">Google zeigt hier die ${p.reviews.length} hilfreichsten Rezensionen. Alle gibt es in Google Maps.</p>
+        <div id="revs">${revHtml(p)}</div>` : ''}
     </div>`;
   $('dlg').showModal(); $('dlg').scrollTop = 0;
 }
+const REVSORT = [['rel', 'Hilfreichste'], ['new', 'Neueste'], ['best', 'Beste'], ['low', 'Kritischste']];
+function revHtml(p) {
+  const by = {new: (a, b) => b.t - a.t, best: (a, b) => b.rating - a.rating || b.t - a.t, low: (a, b) => a.rating - b.rating || b.t - a.t}[st.rs];
+  const list = by ? [...p.reviews].sort(by) : p.reviews;
+  return `${list.map(r => `<div class="rev"><b>${esc(r.by)}</b> <span style="color:#e3a21a">${'★'.repeat(Math.round(r.rating || 0))}</span> <span class="small">${esc(r.when)}</span>
+        ${(r.text || '').length > 200 ? `<p class="clamp">${esc(r.text)}</p><button class="more" data-a="more">mehr lesen</button>` : `<p>${esc(r.text)}</p>`}</div>`).join('')}
+        <a class="btn" style="margin-top:6px" href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">Alle Rezensionen in Google Maps</a>`;
+}
 
+// Foto groß ansehen
+function openLb(p, start) {
+  const n = Math.min(4, p.photos.length);
+  $('lb').innerHTML = `<button class="x" data-close aria-label="Schließen">${icoX}</button><div class="lbs">${[...Array(n)].map((_, i) => `<img src="${esc(photoUrl(p, i, 1200))}" alt="Foto ${i + 1} von ${esc(p.name)}">`).join('')}</div>${p.photoBy ? `<p class="small" style="color:#bbb;text-align:center">Foto: ${esc(p.photoBy)}</p>` : ''}`;
+  $('lb').showModal();
+  const s = $('lb').querySelector('.lbs'); s.scrollLeft = start * s.clientWidth;
+}
+document.addEventListener('scroll', e => {
+  const g = e.target.closest?.('.gal'); if (!g) return;
+  const i = Math.round(g.scrollLeft / (g.firstElementChild.offsetWidth + 4));
+  const c = g.parentNode.querySelector('.pcount b'); if (c) c.textContent = i + 1;
+  g.parentNode.nextElementSibling?.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
+}, true);
 function drawFilters() {
   const o = (attr, val, on, label) => `<button class="opt" data-${attr}="${val}" aria-pressed="${on}">${label}</button>`;
   $('fFeats').innerHTML = FEATS.map(f => o('f', f.id, st.feats.includes(f.id), f.label)).join('');
@@ -540,6 +597,9 @@ function go(lust, text = '') { st.lust = lust; st.text = text; st.view = 'pick';
 document.addEventListener('click', e => {
   if (swiped) return;
   const t = e.target;
+  const g = t.closest('[data-lb]'); if (g && photoUrl(findPlace(g.dataset.lb) || {})) { openLb(findPlace(g.dataset.lb), Math.round(g.scrollLeft / (g.firstElementChild.offsetWidth + 4))); return; }
+  const rs = t.closest('[data-rs]'); if (rs) { st.rs = rs.dataset.rs; const p = findPlace(document.querySelector('#dlg [data-lb]').dataset.lb); $('revs').innerHTML = revHtml(p); document.querySelectorAll('[data-rs]').forEach(b => b.setAttribute('aria-pressed', b === rs)); return; }
+  if (t.closest('[data-a=gnext]')) { const g = document.querySelector('#dlg .gal'), w = g.firstElementChild.offsetWidth + 4; g.scrollTo({left: g.scrollLeft + w >= g.scrollWidth - g.clientWidth + 2 ? 0 : g.scrollLeft + w, behavior: 'smooth'}); return; }
   const cl = t.closest('[data-close]'); if (cl) { cl.closest('dialog').close(); return; }
   const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
   const th = t.closest('[data-theme-id]'); if (th) { st.theme = th.dataset.themeId; store.set('theme', st.theme); applyTheme(st.theme); render(); return; }
