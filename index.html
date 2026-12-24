@@ -189,6 +189,15 @@ dialog.lb{background:#000;max-width:none}
 .again{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);margin:4px 16px 0;padding:12px 14px;background:var(--card);border:2px solid var(--ink);color:var(--ink);text-align:left;font:15px Archivo,sans-serif;cursor:pointer}
 .again span{flex:1;line-height:1.25}.again b{font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}
 .again svg:first-child{color:var(--red)}
+.hero{padding-bottom:58px}
+.hero .ask{margin:18px 0 0;height:58px;border-color:var(--ink)}
+.micbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;margin-top:10px;background:var(--ink);color:#fff;border:0;font:400 20px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+.micbig.rec{background:#fff;color:var(--ink)}
+.tiles{margin-top:-40px}
+.tile{height:88px;justify-content:center;padding:4px;gap:6px}
+.fy{display:flex;align-items:center;gap:6px;width:calc(100% - 32px);margin:18px 16px 0;padding:0 0 10px;background:none;border:0;border-bottom:2px solid var(--ink);font:15px Archivo,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.fy span{color:var(--mute)}.fy b{font:400 19px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}.fy svg{margin-left:auto}
+.heard{margin:-4px 16px 12px;font-size:14px;color:var(--mute)}.heard b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -353,7 +362,7 @@ function mapPlace(pl) {
     id: pl.id, name: pl.displayName?.text || 'Lokal', lat: pl.location?.latitude, lng: pl.location?.longitude,
     rating: pl.rating, count: pl.userRatingCount, priceLevel: (pl.priceLevel || '').replace('PRICE_LEVEL_', '') || null,
     primaryType: pl.primaryType, types: pl.types, address: pl.formattedAddress, maps: pl.googleMapsUri,
-    openNow: pl.currentOpeningHours?.openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [],
+    openNow: pl.currentOpeningHours?.openNow, hours: pl.regularOpeningHours?.weekdayDescriptions || [], periods: pl.regularOpeningHours?.periods || null,
     outdoor: pl.outdoorSeating, veg: pl.servesVegetarianFood, reservable: pl.reservable, kids: pl.goodForChildren, kidsMenu: pl.menuForChildren,
     breakfast: pl.servesBreakfast, lunch: pl.servesLunch, dessert: pl.servesDessert,
     photos: (pl.photos || []).slice(0, 5).map(x => x.name), photoBy: pl.photos?.[0]?.authorAttributions?.[0]?.displayName,
@@ -389,11 +398,24 @@ async function search() {
   }
   st.loading = false; render();
 }
+// Hat das Lokal zu einem bestimmten Zeitpunkt offen? (Google: Tag 0 = Sonntag)
+function openAt(p, d) {
+  if (!p.periods?.length) return false;
+  const W = 10080, m = d.getDay() * 1440 + d.getHours() * 60 + d.getMinutes();
+  return p.periods.some(({open: o, close: c}) => {
+    if (!o) return false;
+    if (!c) return true; // rund um die Uhr
+    const a = o.day * 1440 + o.hour * 60 + (o.minute || 0); let b = c.day * 1440 + c.hour * 60 + (c.minute || 0);
+    if (b <= a) b += W;
+    return (m >= a && m < b) || (m + W >= a && m + W < b);
+  });
+}
 function filtered(feats = st.feats) {
   const l = st.lust || ANY, txt = st.text.toLowerCase();
   let r = st.results.map(p => ({...p, d: km(st.center, p)})).filter(p => p.d <= st.dist / 1000 * 1.3);
   if (!LIVE) r = r.filter(p => txt ? (p.name + ' ' + typeLabel(p) + ' ' + p.reviews.map(x => x.text).join(' ')).toLowerCase().includes(txt) : l.m(p));
   for (const f of FEATS) if (feats.includes(f.id)) r = r.filter(f.m);
+  if (st.at) r = r.filter(p => openAt(p, new Date(st.at)));
   if (+st.minR) r = r.filter(p => (p.rating || 0) >= +st.minR);
   if (st.prices.length) r = r.filter(p => st.prices.includes(p.priceLevel));
   const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5) - p.d * 0.08 + likeBoost(p);
@@ -438,6 +460,7 @@ function demoData() {
     id: 'demo' + i, name, primaryType: type, types: [type], rating, count, priceLevel, openNow,
     lat: c.lat + dy, lng: c.lng + dx, address: 'Beispielgasse ' + (i + 3) + ', 1010 Wien',
     hours: days.map((d, j) => `${d}: ${j === 6 && !openNow ? 'Geschlossen' : '08:00–22:00'}`),
+    periods: [1, 2, 3, 4, 5, 6, ...(openNow ? [0] : [])].map(day => ({open: {day, hour: 8, minute: 0}, close: {day, hour: 22, minute: 0}})),
     photos: [], ...attrs,
     reviews: revs.map((text, j) => ({text, by: who[j], when: when[j], rating: j === 1 ? 4 : 5, t: Date.now() - j * 9e8}))
   }));
@@ -446,7 +469,7 @@ function demoData() {
 /* ---------- Darstellung ---------- */
 const nFilt = () => st.feats.length + (+st.minR ? 1 : 0) + st.prices.length;
 const filtChip = () => `<button class="chip" data-a="filter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${nFilt() ? ` <b>${nFilt()}</b>` : ''}</button>`;
-const title = () => st.text ? `„${esc(st.text)}“` : esc((st.lust || ANY).label);
+const title = () => st.text ? `„${esc(st.text)}“` : st.at && !st.lust?.icon ? 'Was dann offen hat' : esc((st.lust || ANY).label);
 const tagsOf = p => [p.outdoor && 'Terrasse', p.veg && 'Vegetarisch', (p.kids || p.kidsMenu) && 'Kinderfreundlich', p.reservable && 'Reservierbar', PRICE_SIGN[p.priceLevel]].filter(Boolean).slice(0, 4);
 
 function render() {
@@ -460,23 +483,22 @@ function render() {
     const score = p => (p.rating || 0) * Math.min(1, Math.log10((p.count || 0) + 1) / 2.5);
     st.pop = st.center && c?.r?.length ? c.r.map(p => ({...p, d: km(st.center, p)})).filter(p => p.d < 25).sort((x, y) => score(y) - score(x)).slice(0, 3) : [];
     const mic = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
-    a.innerHTML = `<section class="hero"><h1 class="h">Worauf hast<br>du Lust?</h1></section>
-      <div class="tiles">${LUST.map(l => `<button class="tile" data-lust="${l.id}"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg>${esc(l.label)}</button>`).join('')}</div>
-      <form class="ask" id="askF"><input id="ask" placeholder="Oder sag, worauf du Lust hast …" aria-label="Wunsch eingeben" enterkeyhint="search" autocomplete="off">
-        ${mic ? '<button type="button" class="mic" id="micBtn" aria-label="Wunsch sprechen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}
-        <button aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
-      <button class="anyb" data-lust="any">Egal – zeig mir, was jetzt offen hat</button>
+    a.innerHTML = `<section class="hero">
+        <h1 class="h">Worauf hast<br>du Lust?</h1>
+        <form class="ask" id="askF"><input id="ask" placeholder="Sag es einfach …" aria-label="Wunsch eingeben" enterkeyhint="search" autocomplete="off"><button aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
+        ${mic ? '<button type="button" class="micbig" id="micBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sprechen</span></button>' : ''}
+      </section>
+      <div class="tiles">${LUST.map(l => `<button class="tile" data-lust="${l.id}"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg>${esc(l.label)}</button>`).join('')}</div>
+      <button class="anyb" data-lust="any">Egal, was hat offen?</button>
       ${forYou()}
       ${LIVE ? '' : '<p class="demo"><b>Beispieldaten</b> zum Ausprobieren. Echte Lokale gibt es auf der veröffentlichten Seite.</p>'}
-      ${st.pop.length ? `<h2 class="sec h">In deiner Nähe beliebt</h2><div class="list">${st.pop.map(p => row(p, true)).join('')}</div>` : ''}
-      ${Object.keys(st.favs).length ? `<h2 class="sec h">Gemerkt</h2><div class="list">${Object.values(st.favs).map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
-      <h2 class="sec h">Deine Farbe <span style="color:var(--red)">· ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1])}</span></h2>
-      <div class="swatches">${THEMES.map(([id, name, c, g]) => `<button class="sw" data-theme-id="${id}" aria-pressed="${st.theme === id}" aria-label="${esc(name)}" title="${esc(name)}" style="background:${g || c}"></button>`).join('')}</div>
       <div style="height:32px"></div>`;
     document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px');
     return;
   }
-  const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>`;
+  if (st.view === 'mine') { renderMine(a); return; }
+  const heard = st.heard?.length ? `<p class="heard">Verstanden: <b>${st.heard.map(esc).join(' · ')}</b></p>` : '';
+  const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>${heard}`;
   if (st.loading) { a.innerHTML = head + '<div class="spin" role="status" aria-label="Suche läuft"></div>'; return; }
   if (st.error) {
     a.innerHTML = head + `<div class="empty">${st.error === 'limit' ? '<b>Für heute ist Schluss.</b><br>Damit gusta gratis bleibt, gibt es pro Tag nur eine bestimmte Zahl an Suchen für alle zusammen. Morgen geht es weiter.' : 'Das hat nicht geklappt: ' + esc(st.error)}<br><button class="go" data-a="retry">Nochmal versuchen</button></div>`;
@@ -520,12 +542,21 @@ function render() {
 function forYou() {
   const top = Object.entries(taste.lust).sort((a, b) => b[1] - a[1])[0];
   const l = top && top[1] >= 2 && LUST.find(x => x.id === top[0]);
-  const went = Object.values(taste.went).sort((a, b) => b.t - a.t).slice(0, 3);
-  if (!l && !went.length) return '';
-  return `<h2 class="sec h">Für dich</h2>
-    ${l ? `<button class="again" data-lust="${l.id}"><svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">${l.icon}</svg><span>Wieder Lust auf<br><b>${esc(l.label)}</b>?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
-    ${went.length ? `<p class="small" style="margin:12px 16px 4px">Zuletzt hingefahren</p><div class="list">${went.map(p => row({...p, d: st.center ? km(st.center, p) : 0})).join('')}</div>` : ''}
-    <button class="link small" data-a="forget">Vorlieben vergessen</button>`;
+  return l ? `<button class="fy" data-lust="${l.id}"><span>Für dich:</span> <b>Wieder ${esc(l.label)}?</b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : '';
+}
+// Hinter dem Herz: Gemerkt, zuletzt hingefahren, Farbe, Vorlieben
+function renderMine(a) {
+  const near = p => ({...p, d: st.center ? km(st.center, p) : 0});
+  const favs = Object.values(st.favs), went = Object.values(taste.went).sort((x, y) => y.t - x.t).slice(0, 5);
+  a.innerHTML = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Startseite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">Meins</span></div>
+    <h2 class="sec h">Gemerkt</h2>
+    ${favs.length ? `<div class="list">${favs.map(p => row(near(p))).join('')}</div>` : '<p class="note" style="text-align:left">Noch nichts gemerkt. Tippe bei einem Lokal auf das Herz.</p>'}
+    ${went.length ? `<h2 class="sec h">Zuletzt hingefahren</h2><div class="list">${went.map(p => row(near(p))).join('')}</div>` : ''}
+    <h2 class="sec h">Deine Farbe <span style="color:var(--red)">· ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1])}</span></h2>
+    <div class="swatches">${THEMES.map(([id, name, c, g]) => `<button class="sw" data-theme-id="${id}" aria-pressed="${st.theme === id}" aria-label="${esc(name)}" title="${esc(name)}" style="background:${g || c}"></button>`).join('')}</div>
+    ${Object.keys(taste.lust).length || went.length ? '<button class="link small" data-a="forget">Vorlieben vergessen</button>' : ''}
+    <p class="note" style="text-align:left">Deine Vorlieben bleiben nur auf diesem Gerät.</p>
+    <div style="height:32px"></div>`;
 }
 function row(p, photo, i) {
   return `<button class="li" ${i != null ? `data-i="${i}"` : `data-id="${esc(p.id)}"`}><span class="r">${fmtR(p.rating)}</span><span><span class="n">${esc(p.name)}</span><span class="m">${esc(typeLabel(p))}${p.d ? ' · ' + (p.d > FAR ? fmtDist(p.d) : way(p.d)) : ''}${p.openNow != null ? ' · ' + openTxt(p) : ''}</span></span><span class="th">${photo ? pic(p, 0, 200) : plate(p)}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
@@ -622,6 +653,86 @@ document.addEventListener('touchend', () => {
   if (Math.abs(dx) > 70) step(dx < 0 ? 1 : -1);
   else { c.style.transition = 'transform .2s'; c.style.transform = ''; }
 });
+// Gesprochenes oder Getipptes verstehen: Filterwörter setzen Filter, Lust-Wörter wählen die Kachel
+// Wortgrenzen auch für ä, ö, ü, ß, é (\b kennt die nicht)
+const W_ = src => new RegExp(`(?<![\\p{L}\\d])(?:${src})(?![\\p{L}])`, 'giu');
+const WORDS = [
+  [W_('(?:jetzt|gerade|noch)?\\s*(?:offen|geöffnet|aufhat|auf hat)'), () => addF('open'), 'Jetzt offen'],
+  [W_('terrasse\\p{L}*|draußen|draussen|im freien|gastgarten|schanigarten|garten'), () => addF('terrace'), 'Terrasse'],
+  [W_('vegetarisch\\p{L}*|vegan\\p{L}*|veggie|fleischlos'), () => addF('veg'), 'Vegetarisch'],
+  [W_('(?:mit )?(?:kinder\\p{L}*|kind|kids|familie\\p{L}*|spielplatz)'), () => addF('kids'), 'Mit Kindern'],
+  [W_('reservier\\p{L}*'), () => addF('reserve'), 'Reservierbar'],
+  [W_('günstig\\p{L}*|billig\\p{L}*|preiswert\\p{L}*|nicht teuer'), () => { st.prices = ['INEXPENSIVE', 'MODERATE']; }, 'Günstig'],
+  [W_('schick\\p{L}*|fein\\p{L}*|edel\\p{L}*|gehoben\\p{L}*'), () => { st.prices = ['EXPENSIVE', 'VERY_EXPENSIVE']; }, 'Gehoben'],
+  [W_('gut bewertet\\p{L}*|top|beste\\p{L}*|sehr gut\\p{L}*'), () => { st.minR = '4.3'; }, 'Gut bewertet'],
+  [W_('in der nähe|ganz nah|ums eck|zu fuß|fußläufig|zu fuss'), () => { st.dist = 1000; }, 'In der Nähe'],
+];
+const LUSTW = [[W_('kaffee\\p{L}*|café|cafe|kuchen|konditorei|torte\\p{L}*'), 'kaffee'], [W_('frühstück\\p{L}*|brunch\\p{L}*'), 'fruehstueck'], [W_('pizza\\p{L}*|pizzeria'), 'pizza'], [W_('schnitzel\\p{L}*|wirtshaus|gasthaus|gasthof|beisl'), 'schnitzel'], [W_('asiatisch\\p{L}*|asia'), 'asia'], [W_('bier|wein|bar|pub|heuriger'), 'bar']];
+const FILLER = W_('ich|wir|will|wollen|möchte\\p{L}*|hätte\\p{L}*|gern|gerne|suche\\p{L}*|zeig\\p{L}*|mir|uns|bitte|was|wo|wohin|ein|eine|einen|einem|etwas|lust|auf|mit|und|oder|zum|zur|in|im|am|der|die|das|den|dem|ist|hat|heute|jetzt|noch|essen|gehen|lokal\\p{L}*|restaurant\\p{L}*|irgendwas|egal|so|schön\\p{L}*|nett\\p{L}*|gut\\p{L}*|gemütlich\\p{L}*|ruhig\\p{L}*|um|uhr');
+function addF(id) { if (!st.feats.includes(id)) st.feats.push(id); }
+const hit = (re, t) => { re.lastIndex = 0; const r = re.test(t); re.lastIndex = 0; return r; };
+
+// Zeit: „morgen um 10“, „heute Abend“, „am Samstag mittags“, „um 19 Uhr“, „später“
+const DAYS = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'];
+function parseWhen(t) {
+  const now = new Date(); let day = null, h = null, m = 0, said = false, label = '';
+  const T = re => { const x = t.match(new RegExp(re.source, 'iu')); if (x) { t = t.replace(x[0], ' '); said = true; } return x; };
+  if (T(W_('übermorgen'))) { day = 2; label = 'übermorgen'; }
+  else if (T(/(?<![\p{L}])morgen(?![\p{L}])(?!s)/u)) { day = 1; label = 'morgen'; }
+  else { const d = T(W_('(?:am )?(sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag)s?')); if (d) { const w = DAYS.indexOf(d[1].toLowerCase()); day = (w - now.getDay() + 7) % 7 || 7; label = d[1][0].toUpperCase() + d[1].slice(1); } }
+  const c = T(/(?:um\s*)?(?<![\d])(\d{1,2})(?:[:.](\d{2}))?\s*uhr|um\s*(\d{1,2})(?:[:.](\d{2}))?(?![\d])/u);
+  if (c) { h = +(c[1] ?? c[3]); m = +(c[2] ?? c[4] ?? 0); }
+  else if (T(W_('mittags?|zu mittag'))) h = 12;
+  else if (T(W_('(?:heute )?abends?|zum abendessen'))) h = 19;
+  else if (T(W_('nachmittags?'))) h = 15;
+  else if (T(W_('vormittags?|morgens|in der früh|früh'))) h = 9;
+  else if (T(W_('später'))) { const d = new Date(Date.now() + 2 * 36e5); return {at: +d, label: 'Offen in 2 Stunden', t}; }
+  if (!said || (day == null && h == null)) return {t};
+  if (h != null && h < 7 && /abend|nachmittag/.test(t + label)) h += 12;
+  const d = new Date(now); d.setDate(d.getDate() + (day || 0));
+  if (h != null) d.setHours(h, m, 0, 0); else d.setHours(12, 0, 0, 0);
+  if (day == null && d < now) d.setDate(d.getDate() + 1); // „um 10“ abends gesagt = morgen um 10
+  const tl = h != null ? ` ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` : '';
+  const dl = day == null ? (d.getDate() === now.getDate() ? 'heute' : 'morgen') : label;
+  return {at: +d, label: `Offen ${dl}${tl}`, t};
+}
+
+// Ort: „Pizza in Tulln“, „Kaffee bei Linz“, „Schnitzel in Bad Hall“
+const NOT_PLACE = /^(Nähe|Ruhe|Terrasse|Garten|Familie|Kinder|Früh|Uhr|Mittag|Abend|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)$/;
+function parsePlace(q) {
+  const x = q.match(/(?:^|\s)(?:in|bei|nach|nahe)\s+((?:Bad\s+|St\.?\s+|Sankt\s+)?[A-ZÄÖÜ][\p{L}.\-]+(?:\s+(?:an der|am|im|bei|ob der)\s+[A-ZÄÖÜ][\p{L}\-]+)?)/u);
+  return x && !NOT_PLACE.test(x[1]) ? {name: x[1], raw: x[0]} : null;
+}
+async function placeCenter(name) {
+  if (!LIVE) return null;
+  const [pl] = await api({lat: st.center?.lat ?? 48.2, lng: st.center?.lng ?? 16.37, radius: 50000, text: name, geo: 1});
+  return pl?.location ? {lat: pl.location.latitude, lng: pl.location.longitude} : null;
+}
+
+async function ask(q) {
+  st.heard = []; st.feats = ['open']; st.minR = '0'; st.prices = []; st.at = null;
+  const where = parsePlace(q); if (where) q = q.replace(where.raw, ' ');
+  let t = ' ' + q.toLowerCase().replace(/[,!?]/g, ' ') + ' ';
+  const w = parseWhen(t); t = w.t;
+  if (w.at) { st.at = w.at; st.feats = []; st.heard.push(w.label); }
+  for (const [re, fn, label] of WORDS) if (hit(re, t)) { fn(); if (!(w.at && label === 'Jetzt offen')) st.heard.push(label); else st.feats = st.feats.filter(f => f !== 'open'); t = t.replace(re, ' '); }
+  const km_ = t.match(/(\d+)\s*(km|kilometer)/); if (km_) { st.dist = DISTS.map(d => d[0]).find(d => d >= km_[1] * 1000) || 20000; st.heard.push(km_[1] + ' km'); t = t.replace(km_[0], ' '); }
+  const lw = LUSTW.find(([re]) => hit(re, t)), lust = lw && LUST.find(l => l.id === lw[1]);
+  let rest = t.replace(/[.]/g, ' ').replace(FILLER, ' ').replace(/\s+/g, ' ').trim(); rest = rest.charAt(0).toUpperCase() + rest.slice(1);
+  save();
+  if (where) {
+    st.view = 'pick'; st.loading = true; render();
+    try {
+      const c = await placeCenter(where.name);
+      if (c) { if (!st.home) st.home = {c: st.center, n: st.place}; st.center = c; st.place = where.name; st.heard.unshift('in ' + where.name); }
+      else if (LIVE) st.heard.unshift(`„${where.name}“ nicht gefunden, Suche bei dir`);
+    } catch { /* bei Fehler einfach bei dir suchen */ }
+    st.loading = false;
+  }
+  if (lust) go(lust, '');
+  else if (!rest) go(ANY, '');
+  else go(null, rest);
+}
 function go(lust, text = '') { st.lust = lust; st.text = text; st.view = 'pick'; window.scrollTo(0, 0); search(); }
 
 /* ---------- Bedienung ---------- */
@@ -636,11 +747,11 @@ document.addEventListener('click', e => {
   const th = t.closest('[data-theme-id]'); if (th) { st.theme = th.dataset.themeId; store.set('theme', st.theme); applyTheme(st.theme); render(); return; }
   const wt = t.closest('[data-went]'); if (wt) { const p = findPlace(wt.dataset.went); if (p) noteWent(p); }
   if (t.closest('[data-a=forget]')) { taste.lust = {}; taste.type = {}; taste.went = {}; store.set('taste', taste); render(); return; }
-  const ls = t.closest('[data-lust]'); if (ls) { if (ls.dataset.lust !== 'any') learn(null, 1, ls.dataset.lust); go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
+  const ls = t.closest('[data-lust]'); if (ls) { st.heard = []; st.at = null; if (ls.dataset.lust !== 'any') learn(null, 1, ls.dataset.lust); go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
   const ac = t.closest('[data-a]');
   if (ac) {
     const a = ac.dataset.a;
-    if (a === 'back') { st.view = 'start'; render(); window.scrollTo(0, 0); }
+    if (a === 'back') { st.heard = []; st.at = null; if (st.home) { st.center = st.home.c; st.place = st.home.n; st.home = null; } st.view = 'start'; render(); window.scrollTo(0, 0); }
     else if (a === 'next') step(1);
     else if (a === 'prev') step(-1);
     else if (a === 'list') { st.view = 'list'; render(); window.scrollTo(0, 0); }
@@ -648,7 +759,7 @@ document.addEventListener('click', e => {
     else if (a === 'filter') { drawFilters(); $('filtDlg').showModal(); }
     else if (a === 'retry') search();
     else if (a === 'relax') { st.feats = st.feats.filter(f => f !== 'open'); save(); render(); }
-    else if (a === 'reset') { st.feats = []; st.minR = '0'; st.prices = []; save(); render(); }
+    else if (a === 'reset') { st.at = null; st.heard = []; st.feats = []; st.minR = '0'; st.prices = []; save(); render(); }
     else if (a === 'wider') { st.dist = DISTS.find(([v]) => v > st.dist)?.[0] || 20000; save(); search(); }
     else if (a === 'more') { ac.previousElementSibling.classList.remove('clamp'); ac.remove(); }
     return;
@@ -667,16 +778,17 @@ document.addEventListener('click', e => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang = 'de-AT'; rec.interimResults = true;
-  m.classList.add('rec'); $('ask').placeholder = 'Ich höre zu …';
-  rec.onresult = ev => { $('ask').value = [...ev.results].map(r => r[0].transcript).join(''); if (ev.results[ev.results.length - 1].isFinal) { rec.stop(); const q = $('ask').value.trim(); if (q) go(null, q); } };
-  rec.onend = rec.onerror = () => { rec = null; const b = $('micBtn'); if (b) b.classList.remove('rec'); if ($('ask')) $('ask').placeholder = 'Oder sag, worauf du Lust hast …'; };
+  m.classList.add('rec'); $('ask').placeholder = 'Ich höre zu …'; const lb = m.querySelector('span'); if (lb) lb.textContent = 'Ich höre zu … (tippen zum Stoppen)';
+  rec.onresult = ev => { $('ask').value = [...ev.results].map(r => r[0].transcript).join(''); if (ev.results[ev.results.length - 1].isFinal) { rec.stop(); const q = $('ask').value.trim(); if (q) ask(q); } };
+  rec.onend = () => { rec = null; const b = $('micBtn'); if (b) { b.classList.remove('rec'); const lb = b.querySelector('span'); if (lb) lb.textContent = 'Sprechen'; } if ($('ask')) $('ask').placeholder = 'Sag es einfach …'; };
+  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { rec?.onend?.(); if ($('ask')) { $('ask').placeholder = 'Mikrofon auf der Tastatur nutzen'; $('ask').focus(); } } };
   rec.start();
 });
 document.addEventListener('submit', e => {
-  if (e.target.id === 'askF') { e.preventDefault(); const q = $('ask').value.trim(); if (q) { $('ask').blur(); go(null, q); } }
+  if (e.target.id === 'askF') { e.preventDefault(); const q = $('ask').value.trim(); if (q) { $('ask').blur(); ask(q); } }
 });
-$('home').addEventListener('click', () => { st.view = 'start'; render(); window.scrollTo(0, 0); });
-$('favBtn').addEventListener('click', () => { st.view = 'start'; render(); const s = document.querySelector('.sec'); if (s) s.scrollIntoView({behavior: 'smooth'}); });
+$('home').addEventListener('click', () => { st.heard = []; st.at = null; if (st.home) { st.center = st.home.c; st.place = st.home.n; st.home = null; } st.view = 'start'; render(); window.scrollTo(0, 0); });
+$('favBtn').addEventListener('click', () => { st.view = 'mine'; render(); window.scrollTo(0, 0); });
 $('locBtn').addEventListener('click', () => { $('locMsg').textContent = ''; $('locDlg').showModal(); });
 for (const dl of document.querySelectorAll('dialog')) dl.addEventListener('click', e => { if (e.target === dl && dl.classList.contains('sheet')) dl.close(); });
 
