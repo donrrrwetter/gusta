@@ -208,6 +208,9 @@ dialog.lb{background:#000;max-width:none}
 .card .meta{margin:0}
 .card .tags{height:20px}
 .card .body{height:206px;box-sizing:border-box;overflow:hidden}
+html,body{overflow-x:hidden}
+#app{overflow-x:clip}
+.card .tags span{flex:none}
 </style>
 </head>
 <body>
@@ -533,8 +536,8 @@ function render() {
       <div class="ph">${pic(p, 0, 900, true)}<span class="badge l">${i === 0 ? 'Passt am besten' : 'Alternative'}</span><span class="badge r">${i + 1} von ${r.length}</span><button class="round fav onph" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Nicht mehr merken' : 'Merken'}">${heart(!!st.favs[p.id])}</button></div>
       <div class="body">
         <div class="row1"><h1 class="name h${p.name.split(/\s+/).some(w => w.length > 11) || p.name.length > 26 ? ' long' : ''}">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
-        <p class="meta">${esc(typeLabel(p))} · ${way(p.d)}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
-        ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        <p class="meta">${p.openNow != null ? openTxt(p) + ' · ' : ''}${esc(typeLabel(p))} · ${way(p.d)}</p>
+        ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).slice(0, 3).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
         <span class="more2">Details, Öffnungszeiten &amp; Rezensionen ›</span>
       </div></article></div>
     <div class="acts">
