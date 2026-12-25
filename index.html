@@ -198,6 +198,16 @@ dialog.lb{background:#000;max-width:none}
 .fy{display:flex;align-items:center;gap:6px;width:calc(100% - 32px);margin:18px 16px 0;padding:0 0 10px;background:none;border:0;border-bottom:2px solid var(--ink);font:15px Archivo,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .fy span{color:var(--mute)}.fy b{font:400 19px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px}.fy svg{margin-left:auto}
 .heard{margin:-4px 16px 12px;font-size:14px;color:var(--mute)}.heard b{color:var(--ink)}
+.fgrp{display:flex;gap:8px;flex:none}.ico.clr{color:var(--red)}
+.bar .ico,.bar .chip{height:44px;box-sizing:border-box}.bar .ico{width:44px}
+.card .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:34px;line-height:1.08;height:calc(2 * 1.08em);padding-top:2px;min-width:0;overflow-wrap:anywhere}
+.card .name.long{font-size:28px}
+.tags span::before{flex:none}
+.card .row1>.name{flex:1}
+.card .meta,.card .tags{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-wrap:nowrap}
+.card .meta{margin:0}
+.card .tags{height:20px}
+.card .body{height:206px;box-sizing:border-box;overflow:hidden}
 </style>
 </head>
 <body>
@@ -228,6 +238,7 @@ dialog.lb{background:#000;max-width:none}
   <h3>Bewertung</h3><div class="opts" id="fRate"></div>
   <h3>Preis</h3><div class="opts" id="fPrice"></div>
   <button class="wide" data-close>Fertig</button>
+  <button class="link" data-a="reset" style="display:block;margin:12px auto 0">Alle Filter zurücksetzen</button>
 </dialog>
 
 <dialog id="dlg" aria-label="Lokal"><div id="dlgBody"></div></dialog>
@@ -497,8 +508,10 @@ function render() {
     return;
   }
   if (st.view === 'mine') { renderMine(a); return; }
-  const heard = st.heard?.length ? `<p class="heard">Verstanden: <b>${st.heard.map(esc).join(' · ')}</b></p>` : '';
-  const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span>${filtChip()}</div>${heard}`;
+  const active = [...(st.heard?.length ? st.heard : [st.at && 'Uhrzeit', !st.feats.includes('open') && 'Auch geschlossene', ...st.feats.filter(f => f !== 'open').map(f => FEATS.find(x => x.id === f)?.label), +st.minR && 'ab ' + String(st.minR).replace('.', ','), st.prices.length && st.prices.map(p => PRICE_SIGN[p]).join(' ')])].filter(Boolean);
+  const heard = st.heard?.length ? `<p class="heard">Verstanden: <b>${active.map(esc).join(' · ')}</b></p>` : '';
+  const clr = !isDefault() ? `<button class="ico clr" data-a="reset" aria-label="Filter zurücksetzen" title="Filter zurücksetzen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h13l-5 6v6l-3 2v-8z"/><path d="M16 14l5 5M21 14l-5 5"/></svg></button>` : '';
+  const head = `<div class="bar"><button class="ico" data-a="back" aria-label="Zurück zur Auswahl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="t">${title()}</span><span class="fgrp">${clr}${filtChip()}</span></div>${heard}`;
   if (st.loading) { a.innerHTML = head + '<div class="spin" role="status" aria-label="Suche läuft"></div>'; return; }
   if (st.error) {
     a.innerHTML = head + `<div class="empty">${st.error === 'limit' ? '<b>Für heute ist Schluss.</b><br>Damit gusta gratis bleibt, gibt es pro Tag nur eine bestimmte Zahl an Suchen für alle zusammen. Morgen geht es weiter.' : 'Das hat nicht geklappt: ' + esc(st.error)}<br><button class="go" data-a="retry">Nochmal versuchen</button></div>`;
@@ -508,7 +521,7 @@ function render() {
   if (!r.length) {
     const relax = st.feats.includes('open') ? filtered(st.feats.filter(f => f !== 'open')).length : 0;
     a.innerHTML = head + `<div class="empty">${st.raw ? 'Mit diesen Filtern passt gerade nichts.' : 'In dieser Entfernung hat Google nichts gefunden.'}<br>
-      ${relax ? `<button class="go" data-a="relax">Auch geschlossene zeigen (${relax})</button>` : nFilt() ? '<button class="go" data-a="reset">Filter zurücksetzen</button>' : st.dist < 20000 ? '<button class="go" data-a="wider">Weiter weg suchen</button>' : ''}</div>`;
+      ${relax ? `<button class="go" data-a="relax">Auch geschlossene zeigen (${relax})</button>` : !isDefault() ? '<button class="go" data-a="reset">Filter zurücksetzen</button>' : st.dist < 20000 ? '<button class="go" data-a="wider">Weiter weg suchen</button>' : ''}</div>`;
     return;
   }
   if (st.view === 'list') {
@@ -519,7 +532,7 @@ function render() {
   a.innerHTML = head + `<div class="stack"><article class="card" data-id="${esc(p.id)}">
       <div class="ph">${pic(p, 0, 900, true)}<span class="badge l">${i === 0 ? 'Passt am besten' : 'Alternative'}</span><span class="badge r">${i + 1} von ${r.length}</span><button class="round fav onph" data-fav="${esc(p.id)}" aria-pressed="${!!st.favs[p.id]}" aria-label="${st.favs[p.id] ? 'Nicht mehr merken' : 'Merken'}">${heart(!!st.favs[p.id])}</button></div>
       <div class="body">
-        <div class="row1"><h1 class="name h">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
+        <div class="row1"><h1 class="name h${p.name.split(/\s+/).some(w => w.length > 11) || p.name.length > 26 ? ' long' : ''}">${esc(p.name)}</h1><div class="score"><b>${fmtR(p.rating)}</b><small>${(p.count || 0).toLocaleString('de-AT')} Bewertungen</small></div></div>
         <p class="meta">${esc(typeLabel(p))} · ${way(p.d)}${p.openNow != null ? ' · ' + openTxt(p) : ''}</p>
         ${tagsOf(p).length ? `<div class="tags">${tagsOf(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
         <span class="more2">Details, Öffnungszeiten &amp; Rezensionen ›</span>
@@ -665,10 +678,19 @@ const WORDS = [
   [W_('günstig\\p{L}*|billig\\p{L}*|preiswert\\p{L}*|nicht teuer'), () => { st.prices = ['INEXPENSIVE', 'MODERATE']; }, 'Günstig'],
   [W_('schick\\p{L}*|fein\\p{L}*|edel\\p{L}*|gehoben\\p{L}*'), () => { st.prices = ['EXPENSIVE', 'VERY_EXPENSIVE']; }, 'Gehoben'],
   [W_('gut bewertet\\p{L}*|top|beste\\p{L}*|sehr gut\\p{L}*'), () => { st.minR = '4.3'; }, 'Gut bewertet'],
-  [W_('in der nähe|ganz nah|ums eck|zu fuß|fußläufig|zu fuss'), () => { st.dist = 1000; }, 'In der Nähe'],
+  [W_('in der nähe|ganz nah|ums eck|zu fuß|fußläufig|zu fuss'), () => { keepDist(); st.dist = 1000; }, 'In der Nähe'],
 ];
 const LUSTW = [[W_('kaffee\\p{L}*|café|cafe|kuchen|konditorei|torte\\p{L}*'), 'kaffee'], [W_('frühstück\\p{L}*|brunch\\p{L}*'), 'fruehstueck'], [W_('pizza\\p{L}*|pizzeria'), 'pizza'], [W_('schnitzel\\p{L}*|wirtshaus|gasthaus|gasthof|beisl'), 'schnitzel'], [W_('asiatisch\\p{L}*|asia'), 'asia'], [W_('bier|wein|bar|pub|heuriger'), 'bar']];
 const FILLER = W_('ich|wir|will|wollen|möchte\\p{L}*|hätte\\p{L}*|gern|gerne|suche\\p{L}*|zeig\\p{L}*|mir|uns|bitte|was|wo|wohin|ein|eine|einen|einem|etwas|lust|auf|mit|und|oder|zum|zur|in|im|am|der|die|das|den|dem|ist|hat|heute|jetzt|noch|essen|gehen|lokal\\p{L}*|restaurant\\p{L}*|irgendwas|egal|so|schön\\p{L}*|nett\\p{L}*|gut\\p{L}*|gemütlich\\p{L}*|ruhig\\p{L}*|um|uhr');
+// Alles auf Anfang: nur „Jetzt offen“, keine Uhrzeit, Entfernung wie vor der Sprachsuche
+const isDefault = () => !st.at && st.minR === '0' && !st.prices.length && st.feats.length === 1 && st.feats[0] === 'open' && st.speechDist == null;
+function resetFilters() {
+  const distBack = st.speechDist != null && st.speechDist !== st.dist;
+  if (st.speechDist != null) st.dist = st.speechDist;
+  st.speechDist = null; st.feats = ['open']; st.minR = '0'; st.prices = []; st.at = null; st.heard = [];
+  save(); return distBack;
+}
+const keepDist = () => { if (st.speechDist == null) st.speechDist = st.dist; };
 function addF(id) { if (!st.feats.includes(id)) st.feats.push(id); }
 const hit = (re, t) => { re.lastIndex = 0; const r = re.test(t); re.lastIndex = 0; return r; };
 
@@ -710,13 +732,13 @@ async function placeCenter(name) {
 }
 
 async function ask(q) {
-  st.heard = []; st.feats = ['open']; st.minR = '0'; st.prices = []; st.at = null;
+  resetFilters();
   const where = parsePlace(q); if (where) q = q.replace(where.raw, ' ');
   let t = ' ' + q.toLowerCase().replace(/[,!?]/g, ' ') + ' ';
   const w = parseWhen(t); t = w.t;
   if (w.at) { st.at = w.at; st.feats = []; st.heard.push(w.label); }
   for (const [re, fn, label] of WORDS) if (hit(re, t)) { fn(); if (!(w.at && label === 'Jetzt offen')) st.heard.push(label); else st.feats = st.feats.filter(f => f !== 'open'); t = t.replace(re, ' '); }
-  const km_ = t.match(/(\d+)\s*(km|kilometer)/); if (km_) { st.dist = DISTS.map(d => d[0]).find(d => d >= km_[1] * 1000) || 20000; st.heard.push(km_[1] + ' km'); t = t.replace(km_[0], ' '); }
+  const km_ = t.match(/(\d+)\s*(km|kilometer)/); if (km_) { keepDist(); st.dist = DISTS.map(d => d[0]).find(d => d >= km_[1] * 1000) || 20000; st.heard.push(km_[1] + ' km'); t = t.replace(km_[0], ' '); }
   const lw = LUSTW.find(([re]) => hit(re, t)), lust = lw && LUST.find(l => l.id === lw[1]);
   let rest = t.replace(/[.]/g, ' ').replace(FILLER, ' ').replace(/\s+/g, ' ').trim(); rest = rest.charAt(0).toUpperCase() + rest.slice(1);
   save();
@@ -747,7 +769,7 @@ document.addEventListener('click', e => {
   const th = t.closest('[data-theme-id]'); if (th) { st.theme = th.dataset.themeId; store.set('theme', st.theme); applyTheme(st.theme); render(); return; }
   const wt = t.closest('[data-went]'); if (wt) { const p = findPlace(wt.dataset.went); if (p) noteWent(p); }
   if (t.closest('[data-a=forget]')) { taste.lust = {}; taste.type = {}; taste.went = {}; store.set('taste', taste); render(); return; }
-  const ls = t.closest('[data-lust]'); if (ls) { st.heard = []; st.at = null; if (ls.dataset.lust !== 'any') learn(null, 1, ls.dataset.lust); go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
+  const ls = t.closest('[data-lust]'); if (ls) { if (ls.closest('#app') && st.view === 'start') resetFilters(); if (ls.dataset.lust !== 'any') learn(null, 1, ls.dataset.lust); go(ls.dataset.lust === 'any' ? ANY : LUST.find(l => l.id === ls.dataset.lust)); return; }
   const ac = t.closest('[data-a]');
   if (ac) {
     const a = ac.dataset.a;
@@ -758,16 +780,16 @@ document.addEventListener('click', e => {
     else if (a === 'pick') { st.view = 'pick'; render(); window.scrollTo(0, 0); }
     else if (a === 'filter') { drawFilters(); $('filtDlg').showModal(); }
     else if (a === 'retry') search();
-    else if (a === 'relax') { st.feats = st.feats.filter(f => f !== 'open'); save(); render(); }
-    else if (a === 'reset') { st.at = null; st.heard = []; st.feats = []; st.minR = '0'; st.prices = []; save(); render(); }
+    else if (a === 'relax') { st.heard = []; st.feats = st.feats.filter(f => f !== 'open'); save(); render(); }
+    else if (a === 'reset') { const again = resetFilters(); if ($('filtDlg').open) drawFilters(); again ? search() : render(); }
     else if (a === 'wider') { st.dist = DISTS.find(([v]) => v > st.dist)?.[0] || 20000; save(); search(); }
     else if (a === 'more') { ac.previousElementSibling.classList.remove('clamp'); ac.remove(); }
     return;
   }
-  const f = t.closest('[data-f]'); if (f) { const id = f.dataset.f; st.feats = st.feats.includes(id) ? st.feats.filter(x => x !== id) : [...st.feats, id]; st.idx = 0; save(); drawFilters(); render(); return; }
-  const d = t.closest('[data-d]'); if (d) { st.dist = +d.dataset.d; save(); drawFilters(); search(); return; }
-  const r = t.closest('[data-r]'); if (r) { st.minR = r.dataset.r; st.idx = 0; save(); drawFilters(); render(); return; }
-  const pr = t.closest('[data-p]'); if (pr) { const v = pr.dataset.p; st.prices = st.prices.includes(v) ? st.prices.filter(x => x !== v) : [...st.prices, v]; st.idx = 0; save(); drawFilters(); render(); return; }
+  const f = t.closest('[data-f]'); if (f) { st.heard = []; const id = f.dataset.f; st.feats = st.feats.includes(id) ? st.feats.filter(x => x !== id) : [...st.feats, id]; st.idx = 0; save(); drawFilters(); render(); return; }
+  const d = t.closest('[data-d]'); if (d) { st.heard = []; st.speechDist = null; st.dist = +d.dataset.d; save(); drawFilters(); search(); return; }
+  const r = t.closest('[data-r]'); if (r) { st.heard = []; st.minR = r.dataset.r; st.idx = 0; save(); drawFilters(); render(); return; }
+  const pr = t.closest('[data-p]'); if (pr) { st.heard = []; const v = pr.dataset.p; st.prices = st.prices.includes(v) ? st.prices.filter(x => x !== v) : [...st.prices, v]; st.idx = 0; save(); drawFilters(); render(); return; }
   const li = t.closest('[data-i]'); if (li) { st.idx = +li.dataset.i; st.view = 'pick'; render(); window.scrollTo(0, 0); return; }
   const c = t.closest('[data-id]'); if (c && !t.closest('a')) { const p = findPlace(c.dataset.id); if (p) openDetail(p); }
 });
